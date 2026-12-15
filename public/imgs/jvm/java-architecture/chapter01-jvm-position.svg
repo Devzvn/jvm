@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" role="img" aria-label="JVM 在计算机系统中的位置：用户、字节码文件、JVM、操作系统、硬件五层嵌套">
+  <title>JVM 在计算机系统中的位置</title>
+  <defs>
+    <marker id="none" />
+  </defs>
+  <!-- 第 1 层：用户 -->
+  <rect x="40" y="30" width="920" height="560" fill="#fde9d8" stroke="#222" stroke-width="2.5" />
+  <text x="500" y="78" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="34" font-weight="700" fill="#111">用户User</text>
+
+  <!-- 第 2 层：字节码文件 -->
+  <rect x="105" y="96" width="790" height="462" fill="#fddfc2" stroke="#222" stroke-width="2.5" />
+  <text x="500" y="138" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="34" font-weight="700" fill="#111">字节码文件</text>
+
+  <!-- 第 3 层：JVM -->
+  <rect x="170" y="154" width="660" height="372" fill="#f9a944" stroke="#222" stroke-width="2.5" />
+  <text x="500" y="196" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="34" font-weight="700" fill="#111">JVM</text>
+
+  <!-- 第 4 层：操作系统 -->
+  <rect x="240" y="214" width="520" height="274" fill="#fbb45e" stroke="#222" stroke-width="2.5" />
+  <text x="500" y="256" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="30" font-weight="700" fill="#111">操作系统(如：windows\Linux)</text>
+
+  <!-- 第 5 层：硬件 -->
+  <rect x="300" y="282" width="400" height="150" fill="#9c5219" stroke="#222" stroke-width="2.5" />
+  <text x="500" y="372" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="30" font-weight="700" fill="#111">硬件(如：Intel等)</text>
+</svg>

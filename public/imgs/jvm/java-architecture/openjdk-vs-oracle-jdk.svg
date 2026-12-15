@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">OpenJDK 与 Oracle JDK 的代码重合示意</title>
+  <desc id="desc">韦恩图：OpenJDK 与 Oracle JDK 绝大部分代码共享，包括 jaxp、jax-ws、JDBC、javac、corba、Fork/join、Core libraries、Much of HotSpot、Gervill 等；OpenJDK 侧重 Font renderer，Oracle JDK 额外包含 Flight recorder。</desc>
+
+  <rect width="1200" height="620" fill="#ffffff"/>
+
+  <style>
+    .title { font: 700 32px "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #111; }
+    .note { font: italic 19px "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #222; }
+    .side { font: 44px "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #777; letter-spacing: 0.5px; }
+    .item { font: 21px "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #111; }
+    .item-bold { font: 700 22px "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #111; }
+    .label { font: 22px "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #111; }
+    .leader { stroke: #333; stroke-width: 2; fill: none; }
+  </style>
+
+  <defs>
+    <clipPath id="oracle-clip">
+      <circle cx="655" cy="345" r="195"/>
+    </clipPath>
+  </defs>
+
+  <text class="title" x="78" y="80">“We have a lot in common.”</text>
+
+  <text class="note" x="720" y="92">Note: figure not drawn to scale.</text>
+  <text class="note" x="720" y="119">More sharing than pictured.</text>
+
+  <text class="side" x="300" y="365" text-anchor="end">OpenJDK</text>
+  <text class="side" x="900" y="365" text-anchor="start">Oracle JDK</text>
+
+  <!-- OpenJDK 圆（仅 OpenJDK 的部分） -->
+  <circle cx="585" cy="345" r="205" fill="#d2d4d6" stroke="#b9bbbd" stroke-width="2"/>
+
+  <!-- Oracle JDK 圆（先整体填中灰，再在交集内叠深灰） -->
+  <circle cx="655" cy="345" r="195" fill="#a0a2a5"/>
+  <g clip-path="url(#oracle-clip)">
+    <circle cx="585" cy="345" r="205" fill="#7d7f82"/>
+  </g>
+
+  <!-- 交集内的文字 -->
+  <text class="item" x="565" y="240" text-anchor="middle">jaxp</text>
+  <text class="item" x="520" y="272" text-anchor="middle">jax-ws</text>
+  <text class="item" x="498" y="308" text-anchor="middle">JDBC</text>
+  <text class="item-bold" x="600" y="308" text-anchor="middle">javac</text>
+  <text class="item" x="692" y="298" text-anchor="middle">corba</text>
+  <text class="item" x="503" y="350" text-anchor="middle">Fork/join</text>
+  <text class="item" x="668" y="352" text-anchor="middle">Core libraries</text>
+  <text class="item" x="585" y="405" text-anchor="middle">Much of HotSpot</text>
+  <text class="item" x="526" y="437" text-anchor="middle">Gervill</text>
+  <text class="item" x="612" y="492" text-anchor="middle">etc., etc.</text>
+
+  <!-- 两侧独有的部分 -->
+  <text class="label" x="100" y="500">Font renderer</text>
+  <line class="leader" x1="242" y1="493" x2="438" y2="493"/>
+
+  <text class="label" x="855" y="500">Flight recorder</text>
+  <line class="leader" x1="784" y1="493" x2="838" y2="493"/>
+</svg>
