@@ -44,13 +44,14 @@ Java 7 引入分层编译，Java 8 起在服务端模式下默认开启。一旦
 
 实测一个方法的升级路径，时间单位是虚拟机启动后的毫秒：
 
-```text
-     34   71       3       PrimeTest::isPrime (36 bytes)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>     34   71       3       PrimeTest::isPrime (36 bytes)
      34   72       4       PrimeTest::isPrime (36 bytes)
      34   73 %     4       PrimeTest::isPrime @ 9 (36 bytes)
      34   71       3       PrimeTest::isPrime (36 bytes)   made not entrant
-     34   72       4       PrimeTest::isPrime (36 bytes)   made not entrant
-```
+     34   72       4       PrimeTest::isPrime (36 bytes)   made not entrant</code></pre>
+</div>
 
 34ms 之内，`isPrime` 先被 Tier 3 编译（C1 + 完整 profile），紧接着被 Tier 4 重编（C2），然后 C1 版本退役。对一个只有 36 字节、被调用两千万次的方法，C1 版本几乎没有存在感——profile 采集得太快，C2 立刻接手。
 
@@ -153,11 +154,12 @@ java -XX:AOTCache=app.aot -cp app.jar com.example.App
 
 需要注意移除的后果不是"警告后忽略"，而是**参数进了未识别列表，JVM 直接启动失败**：
 
-```text
-$ java -XX:+UseJVMCICompiler -version
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -XX:+UseJVMCICompiler -version
 Unrecognized VM option 'UseJVMCICompiler'
-Error: Could not create the Java Virtual Machine.
-```
+Error: Could not create the Java Virtual Machine.</code></pre>
+</div>
 
 所以升级到 JDK 27 之前，要清掉启动脚本、容器环境变量、CI 矩阵里所有 JVMCI 相关的开关。GraalVM 本身没有被删除，它作为独立发行版继续存在（Native Image 是它今天最主要的价值），只是不再以"可插拔 JIT"的形式挂在 HotSpot 上。
 

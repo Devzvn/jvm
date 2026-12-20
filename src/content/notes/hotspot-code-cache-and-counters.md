@@ -40,24 +40,26 @@ JIT 编译器不是按类编译，也不是按文件编译，而是按**执行�
 
 这个答案在分层编译成为默认之后就不准确了。本机 `-XX:+PrintFlagsFinal` 打出来的相关阈值：
 
-```text
-intx CompileThreshold           = 10000  {pd product} {default}
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>intx CompileThreshold           = 10000  {pd product} {default}
 intx Tier3InvocationThreshold   = 200    {product}    {default}
 intx Tier3CompileThreshold      = 2000   {product}    {default}
 intx Tier3BackEdgeThreshold     = 60000  {product}    {default}
 intx Tier4InvocationThreshold   = 5000   {product}    {default}
 intx Tier4CompileThreshold      = 15000  {product}    {default}
 intx Tier4BackEdgeThreshold     = 40000  {product}    {default}
-bool TieredCompilation          = true   {pd product} {default}
-```
+bool TieredCompilation          = true   {pd product} {default}</code></pre>
+</div>
 
 分层编译下，决定"什么时候编译"的是 `Tier3*` 和 `Tier4*` 这两组参数，`CompileThreshold` 只在关闭分层编译时才起作用。实测可以验证这一点：把 `-XX:CompileThreshold` 从默认值降到 100，`isPrime` 的编译时刻完全没有变化：
 
-```text
-$ java -XX:CompileThreshold=100 -XX:+PrintCompilation PrimeTest
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -XX:CompileThreshold=100 -XX:+PrintCompilation PrimeTest
      33   70       3       PrimeTest::isPrime (36 bytes)
-     33   71       4       PrimeTest::isPrime (36 bytes)
-```
+     33   71       4       PrimeTest::isPrime (36 bytes)</code></pre>
+</div>
 
 与不加参数时的日志一致（同样在 33~34ms 内从 tier 3 升到 tier 4）。**调这个参数看不到效果，不是因为它没生效，而是因为分层编译根本不读它。**
 
@@ -89,11 +91,12 @@ $ java -XX:CompileThreshold=100 -XX:+PrintCompilation PrimeTest
 
 这一点用 `-XX:+PrintCompilation` 能直接看到。带 `%` 的行就是 OSR 编译：
 
-```text
-     34   73 %     4       PrimeTest::isPrime @ 9 (36 bytes)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>     34   73 %     4       PrimeTest::isPrime @ 9 (36 bytes)
      37   75 %     3       PrimeTest::testPrimeNumber @ 4 (38 bytes)
-     39   77 %     4       PrimeTest::testPrimeNumber @ 4 (38 bytes)
-```
+     39   77 %     4       PrimeTest::testPrimeNumber @ 4 (38 bytes)</code></pre>
+</div>
 
 `@ 9` 和 `@ 4` 是字节码偏移，表示"从这个位置开始替换"。`isPrime` 的循环从偏移 9 开始，`testPrimeNumber` 的循环从偏移 4 开始——正好是各自 `for` 语句里比较指令的位置。
 
@@ -103,13 +106,14 @@ $ java -XX:CompileThreshold=100 -XX:+PrintCompilation PrimeTest
 
 CodeCache 不在元空间里。它是 HotSpot 单独管理的一块**本地内存**，和元空间并列，有独立的容量和独立的回收策略。用 `-XX:+PrintCodeCache` 能看到它的实际布局：
 
-```text
-CodeHeap 'non-profiled nmethods': size=119168Kb used=17Kb max_used=17Kb free=119150Kb
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>CodeHeap 'non-profiled nmethods': size=119168Kb used=17Kb max_used=17Kb free=119150Kb
 CodeHeap 'profiled nmethods':     size=119104Kb used=81Kb max_used=81Kb free=119022Kb
 CodeHeap 'non-nmethods':          size=  7488Kb used=2161Kb max_used=2161Kb free=5327Kb
  total_blobs=358 nmethods=67 adapters=202
- compilation: enabled
-```
+ compilation: enabled</code></pre>
+</div>
 
 三段的用途不同：
 
@@ -121,10 +125,11 @@ CodeHeap 'non-nmethods':          size=  7488Kb used=2161Kb max_used=2161Kb free
 
 总预算是 `ReservedCodeCacheSize`，本机默认 240MB。`-Xint` 下编译被完全禁用，这时 `PrintCodeCache` 会明确写出来：
 
-```text
- total_blobs=237 nmethods=0 adapters=202
- compilation: disabled (interpreter mode)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code> total_blobs=237 nmethods=0 adapters=202
+ compilation: disabled (interpreter mode)</code></pre>
+</div>
 
 `nmethods=0`——一条编译方法都没有。这是"解释器模式下 JIT 不工作"最直接的证据。
 
@@ -136,9 +141,10 @@ CodeCache 满了会怎样？不会 OOM，也不会崩，而是**JIT 停止编译
 
 `-XX:+PrintCompilation` 的输出每一列都有含义。取一行：
 
-```text
-     34   73 %     4       PrimeTest::isPrime @ 9 (36 bytes)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>     34   73 %     4       PrimeTest::isPrime @ 9 (36 bytes)</code></pre>
+</div>
 
 | 列 | 含义 | 本例 |
 | --- | --- | --- |
@@ -160,10 +166,11 @@ CodeCache 满了会怎样？不会 OOM，也不会崩，而是**JIT 停止编译
 
 `made not entrant` 在实测里出现得很频繁：
 
-```text
-     34   71       3       PrimeTest::isPrime (36 bytes)   made not entrant
-     34   72       4       PrimeTest::isPrime (36 bytes)   made not entrant
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>     34   71       3       PrimeTest::isPrime (36 bytes)   made not entrant
+     34   72       4       PrimeTest::isPrime (36 bytes)   made not entrant</code></pre>
+</div>
 
 同一个方法在 34ms 内先被 C1 编译（tier 3），紧接着被 C2 重编（tier 4），C1 版本立即退役。这不是错误，是分层编译的正常节奏：**先用便宜的方式跑起来，再用贵的方式跑得快**。
 
@@ -189,18 +196,20 @@ CodeCache 满了会怎样？不会 OOM，也不会崩，而是**JIT 停止编译
 
 **`-client` 已经没用了。** 原稿写"`-client` 指定使用 C1 编译器"，这在 JDK 8 及以前成立。JDK 9 移除了 32 位 client VM 之后，`-client` 只是被忽略：
 
-```text
-$ java -client -version
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -client -version
 java version "17.0.17" 2025-10-21 LTS
-Java HotSpot(TM) 64-Bit Server VM (build 17.0.17+8-LTS-360, mixed mode, sharing)
-```
+Java HotSpot(TM) 64-Bit Server VM (build 17.0.17+8-LTS-360, mixed mode, sharing)</code></pre>
+</div>
 
 没有警告，也没有切换到 C1，仍然是 `mixed mode`。要真的只用 C1，今天的写法是 `-XX:TieredStopAtLevel=1`（只到 tier 1）。实测这个参数下，`isPrime` 只出现 tier 1 记录，不会升到 C2：
 
-```text
-     32   76       1       PrimeTest::isPrime (36 bytes)
-     35   77 %     1       PrimeTest::testPrimeNumber @ 4 (38 bytes)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>     32   76       1       PrimeTest::isPrime (36 bytes)
+     35   77 %     1       PrimeTest::testPrimeNumber @ 4 (38 bytes)</code></pre>
+</div>
 
 **`-Xcomp` 不保证更快。** 它编译所有方法，包括只执行一次的。启动阶段白付编译成本，短命进程（命令行工具、批处理脚本）用它会明显变慢。
 

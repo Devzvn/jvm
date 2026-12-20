@@ -72,12 +72,13 @@ List<ByteBuffer> list = new ArrayList<>();
 while (true) list.add(ByteBuffer.allocateDirect(10 * 1024 * 1024));
 ```
 
-```text
--Xmx256m -XX:MaxDirectMemorySize=64m
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-Xmx256m -XX:MaxDirectMemorySize=64m
 allocated 6 x 10MB, then:
 java.lang.OutOfMemoryError: Cannot reserve 10485760 bytes of direct buffer memory
-(allocated: 62914560, limit: 67108864)
-```
+(allocated: 62914560, limit: 67108864)</code></pre>
+</div>
 
 报错信息里直接给了已用量和上限：62,914,560 / 67,108,864，正好是 6 × 10MB 和 64MB。第 7 个 10MB 放不下，因为在 64MB 里只剩 4MB 余量。
 
@@ -91,9 +92,10 @@ java.lang.OutOfMemoryError: Cannot reserve 10485760 bytes of direct buffer memor
 
 ## 默认上限等于最大堆
 
-```text
-MaxDirectMemorySize = 0    {default}
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>MaxDirectMemorySize = 0    {default}</code></pre>
+</div>
 
 `0` 不是“不限制”，而是“跟随 `-Xmx`”。也就是说：
 

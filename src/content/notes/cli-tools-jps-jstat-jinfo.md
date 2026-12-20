@@ -45,15 +45,16 @@ options：
 
 本机实测：
 
-```text
-$ jps -l
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jps -l
 42652 jdk.jcmd/sun.tools.jps.Jps
 7756 GCTest
 
 $ jps -v
 8868 Jps -Dapplication.home=D:\devtools\JDK17 -Xms8m -Djdk.module.main=jdk.jcmd
-7756 GCTest -Xms60m -Xmx60m -XX:SurvivorRatio=8
-```
+7756 GCTest -Xms60m -Xmx60m -XX:SurvivorRatio=8</code></pre>
+</div>
 
 两个细节值得注意：
 
@@ -160,13 +161,14 @@ jstat -options
 
 跑一个反复分配的进程（`-Xms60m -Xmx60m` 的 `GCTest`，每 20 次清一次列表），按秒采样：
 
-```text
-$ jstat -gc 34380 1000 3
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jstat -gc 34380 1000 3
    S0C      S1C      S0U      S1U       EC       EU       OC       OU       MC     MU    CCSC   CCSU   YGC   YGCT  FGC  FGCT   CGC  CGCT    GCT
    0.0      0.0      0.0      0.0   25600.0  20480.0  35840.0      0.0      0.0    0.0    0.0    0.0     0  0.000    0 0.000     0 0.000  0.000
    0.0   2048.0      0.0   1824.1   32768.0      0.0  26624.0      0.0    384.0  171.5  128.0    8.7     1  0.002    0 0.000     0 0.000  0.002
-   0.0   2048.0      0.0   1824.1   32768.0   1024.0  26624.0      0.0    384.0  171.5  128.0    8.7     1  0.002    0 0.000     0 0.000  0.002
-```
+   0.0   2048.0      0.0   1824.1   32768.0   1024.0  26624.0      0.0    384.0  171.5  128.0    8.7     1  0.002    0 0.000     0 0.000  0.002</code></pre>
+</div>
 
 ![jstat -gc 输出与各列含义](/imgs/jvm/cli-tools/e0c655279debe912d9bddbbb95e9e543.png)
 
@@ -195,13 +197,14 @@ $ jstat -gc 34380 1000 3
 
 ### 实测：-gcutil 与 -t
 
-```text
-$ jstat -gcutil -t 7756 1000 3
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jstat -gcutil -t 7756 1000 3
 Timestamp         S0     S1     E      O      M     CCS    YGC     YGCT    FGC    FGCT    CGC    CGCT       GCT
             6.5   0.00   0.00  56.00   0.00      -      -      0     0.000     0     0.000     0     0.000     0.000
             7.5   0.00   0.00  68.00   0.00      -      -      0     0.000     0     0.000     0     0.000     0.000
-            8.5   0.00   0.00  76.00   0.00      -      -      0     0.000     0     0.000     0     0.000     0.000
-```
+            8.5   0.00   0.00  76.00   0.00      -      -      0     0.000     0     0.000     0     0.000     0.000</code></pre>
+</div>
 
 `-gcutil` 全是百分比，一眼就能看出 Eden 在涨而老年代没动。`Timestamp` 是 6.5、7.5、8.5，说明这三次采样发生在进程启动后 6.5 秒到 8.5 秒之间。
 
@@ -211,11 +214,12 @@ Timestamp         S0     S1     E      O      M     CCS    YGC     YGCT    FGC  
 
 ### 实测：-gccause
 
-```text
-$ jstat -gccause 34380
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jstat -gccause 34380
   S0     S1     E      O      M     CCS    YGC   YGCT  FGC  FGCT   CGC  CGCT     GCT   LGCC                  GCC
-  0.00  89.07   3.12   0.00  44.66   6.80     1  0.002    0 0.000     0 0.000   0.002  G1 Evacuation Pause   No GC
-```
+  0.00  89.07   3.12   0.00  44.66   6.80     1  0.002    0 0.000     0 0.000   0.002  G1 Evacuation Pause   No GC</code></pre>
+</div>
 
 `LGCC` 是最后一次 GC 的原因，`GCC` 是当前正在发生的 GC 原因。这里 `G1 Evacuation Pause` 就是前面讲过的年轻代回收（Evacuation 是 G1 对"复制存活对象"的叫法），`GCC` 为 `No GC` 说明此刻没有 GC 在跑。
 
@@ -281,8 +285,9 @@ jinfo -flag 具体参数 PID  # 查看某个具体参数的值
 
 本机实测：
 
-```text
-$ jinfo -flags 7756
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jinfo -flags 7756
 VM Flags:
 -XX:CICompilerCount=12 -XX:ConcGCThreads=4 -XX:G1ConcRefinementThreads=15
 -XX:G1HeapRegionSize=1048576 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=62914560
@@ -294,8 +299,8 @@ VM Flags:
 -XX:-UseLargePagesIndividualAllocation
 
 $ jinfo -flag MaxHeapSize 7756
--XX:MaxHeapSize=62914560
-```
+-XX:MaxHeapSize=62914560</code></pre>
+</div>
 
 这份清单信息量很大：
 

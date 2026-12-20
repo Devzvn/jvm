@@ -476,12 +476,13 @@ public void sayHello() {
 }
 ```
 
-```text
-0 getstatic #8 <java/lang/System.out>
-3 ldc #9 <Hello>
-5 invokevirtual #10 <java/io/PrintStream.println>
-8 return
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0 getstatic #8 &lt;java/lang/System.out&gt;
+3 ldc #9 &lt;Hello&gt;
+5 invokevirtual #10 &lt;java/io/PrintStream.println&gt;
+8 return</code></pre>
+</div>
 
 ![getstatic 的解析](/imgs/jvm/bytecode-examples/v2-fa012d77b689afaaa7a41848171d0bb9_720w.jpg)
 
@@ -628,18 +629,20 @@ class BB implements AA {}
 
 `greet` 里能看到 `invokedynamic`：
 
-```text
-0: aload_1
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: aload_1
 1: invokedynamic #29,  0   // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
-6: areturn
-```
+6: areturn</code></pre>
+</div>
 
 `"hello, " + name` 在 JDK 9 之后是 `invokedynamic`，引导方法是 `StringConcatFactory.makeConcatWithConstants`，配方存在 `BootstrapMethods` 里。JDK 8 下这里是 `new StringBuilder` + `append` + `toString`，两者读法完全不同。
 
 `doubler()` 更彻底，整个 lambda 只编译成一条 `invokedynamic`，加上一个编译器生成的私有静态方法：
 
-```text
-public java.util.function.Function<Integer, Integer> doubler();
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>public java.util.function.Function&lt;Integer, Integer&gt; doubler();
    0: invokedynamic #33,  0   // InvokeDynamic #1:apply:()Ljava/util/function/Function;
    5: areturn
 
@@ -649,8 +652,8 @@ private static java.lang.Integer lambda$doubler$0(java.lang.Integer);
    4: iconst_2
    5: imul
    6: invokestatic  #45       // Integer.valueOf(int)
-   9: areturn
-```
+   9: areturn</code></pre>
+</div>
 
 lambda 不是语法糖变成匿名内部类（那是 JDK 8 之前的方案），而是一个方法引用被包装成 `Function` 实例。装箱拆箱在方法体里照旧发生，所以 `x -> x * 2` 作用在 `Integer` 上并不比手写循环便宜。
 
@@ -827,14 +830,15 @@ public void swtich2(int select) {   // case 100,500,200 离散 → lookupswitch
 
 `pick` 只有 1、2 两个 case，编译器给的仍是 `lookupswitch`：
 
-```text
-0: iload_1
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: iload_1
 1: lookupswitch  { // 2
              1: 28
              2: 31
        default: 34
-   }
-```
+   }</code></pre>
+</div>
 
 所以"case 少就一定 tableswitch"是错的。选哪个看分布，不看个数。
 
@@ -933,8 +937,9 @@ public void tryCatch() {
 
 `safeDivide` 编译后的代码短得出人意料：
 
-```text
-0: iload_1
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: iload_1
 1: iload_2
 2: idiv
 3: ireturn
@@ -944,8 +949,8 @@ public void tryCatch() {
 
 Exception table:
    from    to  target type
-       0     3     4   Class java/lang/ArithmeticException
-```
+       0     3     4   Class java/lang/ArithmeticException</code></pre>
+</div>
 
 try 的范围写在异常表里：偏移 0 到 3 之间抛出 `ArithmeticException` 就跳到 4，同时异常对象被压栈——所以 4 处第一条是 `astore_3`，存进槽位 3 就是那个 `e`。
 
@@ -991,15 +996,16 @@ public synchronized void add() {
 
 对应字节码：
 
-```text
-0 aload_0
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0 aload_0
 1 dup
-2 getfield #2 <com/atguigu/java1/SynchronizedTest.i>
+2 getfield #2 &lt;com/atguigu/java1/SynchronizedTest.i&gt;
 5 iconst_1
 6 iadd
-7 putfield #2 <com/atguigu/java1/SynchronizedTest.i>
-10 return
-```
+7 putfield #2 &lt;com/atguigu/java1/SynchronizedTest.i&gt;
+10 return</code></pre>
+</div>
 
 这段代码和普通无同步的代码没有区别，**没有 monitorenter 和 monitorexit**。因为对同步方法而言，虚拟机通过访问标志判断后会自动在调用前后加锁释放。`monitorenter`/`monitorexit` 是隐式存在的，不直接出现在字节码里。
 

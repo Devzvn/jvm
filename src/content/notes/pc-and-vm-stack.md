@@ -30,8 +30,9 @@ published: false
 
 `javap` 输出的字节码左边那列数字就是指令地址，也就是 PC 的取值序列：
 
-```text
-0: bipush        10
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: bipush        10
 2: istore_1
 3: bipush        20
 5: istore_2
@@ -39,8 +40,8 @@ published: false
 7: iload_2
 8: iadd
 9: istore_3
-10: return
-```
+10: return</code></pre>
+</div>
 
 ![字节码左侧的偏移量就是程序计数器的取值](/imgs/jvm/pc/image-20200217155128352.png)
 
@@ -101,14 +102,15 @@ public class StackFrameTest {
 }
 ```
 
-```text
-方法1的开始
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>方法1的开始
 方法2的开始
 方法3的开始
 方法3的结束
 方法2的结束
-方法1的结束
-```
+方法1的结束</code></pre>
+</div>
 
 输出顺序就是栈结构本身：`main` 的帧在栈底，`method01` 压上去，`method02` 再压，`method03` 在最顶上。执行时只有栈顶帧有效，`method03` 返回后它被弹出，`method02` 重新成为当前帧。
 
@@ -191,9 +193,10 @@ try {
 
 `-Xss` 设得太大有副作用：**每个线程都按这个值预留**。`-Xss16m` 再开 500 个线程，光栈就占 8GB 地址空间。容器里更危险，常见启动失败是：
 
-```text
-java.lang.OutOfMemoryError: unable to create native thread
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>java.lang.OutOfMemoryError: unable to create native thread</code></pre>
+</div>
 
 这条报错不是堆不够，是操作系统拒绝再分配线程栈（受 `ulimit -u`、cgroup `pids.max`、地址空间限制影响）。排查顺序：先看线程数是否失控，再看 `-Xss` 是否被调大，最后看容器配额。
 
@@ -211,10 +214,11 @@ static void wide(int a, long b, long c, long d, long e, long f,
 }
 ```
 
-```text
-narrow(1 int)           max depth = 22777
-wide(1 int + 10 long)   max depth = 4356
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>narrow(1 int)           max depth = 22777
+wide(1 int + 10 long)   max depth = 4356</code></pre>
+</div>
 
 多传 10 个 `long`，深度掉到五分之一。`long` 占 2 个 slot，10 个就是 20 个 slot，加上解释器保存寄存器和返回值的位置，一帧从四十多字节涨到两百多字节。
 

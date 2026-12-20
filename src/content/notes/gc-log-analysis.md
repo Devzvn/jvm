@@ -29,11 +29,12 @@ published: false
 
 上面这六个参数，在 **JDK 9 被统一日志框架（JEP 158）接管**，JDK 17 上仍然接受，但每一个都会打警告：
 
-```text
-$ java -Xms10m -Xmx10m -XX:+PrintGCDetails -Xloggc:gc.log -cp . GCUseTest
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -Xms10m -Xmx10m -XX:+PrintGCDetails -Xloggc:gc.log -cp . GCUseTest
 [0.003s][warning][gc] -Xloggc is deprecated. Will use -Xlog:gc:gc.log instead.
-[0.003s][warning][gc] -XX:+PrintGCDetails is deprecated. Will use -Xlog:gc* instead.
-```
+[0.003s][warning][gc] -XX:+PrintGCDetails is deprecated. Will use -Xlog:gc* instead.</code></pre>
+</div>
 
 警告不是报错，日志照样会生成。但**新项目没有理由再写这套**。等价的统一日志写法只有一种语法：
 
@@ -119,9 +120,10 @@ $ java -Xms10m -Xmx10m -XX:+PrintGCDetails -Xloggc:gc.log -cp . GCUseTest
 
 这五条可以归类成两种：**空间不够**（1、2、4、5）和**人让它做**（3）。第 3 条尤其要注意——很多框架在启动或者配置变更时会调 `System.gc()`，日志里会明确写 `(System.gc())`：
 
-```text
-GC(0) Pause Full (System.gc()) 13M->0M(8M) 0.973ms
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>GC(0) Pause Full (System.gc()) 13M-&gt;0M(8M) 0.973ms</code></pre>
+</div>
 
 第六组讲 `System.gc()` 时用过这行日志。括号里的 `System.gc()` 就是**触发原因**，这是读 GC 日志时最先要看的东西。
 
@@ -143,9 +145,10 @@ GC(0) Pause Full (System.gc()) 13M->0M(8M) 0.973ms
 
 ### Allocation Failure
 
-```text
-Allocation Failure
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Allocation Failure</code></pre>
+</div>
 
 表明本次引起 GC 的原因是因为**新生代中没有足够的空间能够存储新的数据了**。
 
@@ -155,9 +158,10 @@ Allocation Failure
 
 通过图示可以发现 GC 日志的规律一般都是：**GC 前内存占用 → GC 后内存占用（该区域内存总大小）**。
 
-```text
-[PSYoungGen: 5986K->696K(8704K)] 5986K->704K(9216K)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[PSYoungGen: 5986K-&gt;696K(8704K)] 5986K-&gt;704K(9216K)</code></pre>
+</div>
 
 - **中括号内**：GC 回收前新生代占用、回收后大小、（新生代总大小）
 - **中括号外**：GC 回收前新生代 + 老年代占用、回收后大小、（新生代 + 老年代总大小）
@@ -191,9 +195,10 @@ Allocation Failure
 
 原稿给了一行完整的 Minor GC 日志：
 
-```text
-2020-11-20T17:19:43.265-0800: 0.822: [GC (Allocation Failure) [PSYoungGen: 76800K->8843K(89600K)] 76800K->8449K(294400K), 0.0083714 secs] [Times: user=0.02 sys=0.01, real=0.01 secs]
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>2020-11-20T17:19:43.265-0800: 0.822: [GC (Allocation Failure) [PSYoungGen: 76800K-&gt;8843K(89600K)] 76800K-&gt;8449K(294400K), 0.0083714 secs] [Times: user=0.02 sys=0.01, real=0.01 secs]</code></pre>
+</div>
 
 ![Minor GC 一行日志的分段解析](/imgs/jvm/gc-logs/b031fce916ceac099b29fed0e5b9b06d.png)
 
@@ -220,9 +225,10 @@ Allocation Failure
 
 ## Full GC 日志
 
-```text
-2020-11-20T17:19:43.794-0800: 1.352: [Full GC (Metadata GC Threshold) [PSYoungGen: 10082K->0K(89600K)] [ParOldGen: 32K->9638K(204800K)] 10114K->9638K(294400K), [Metaspace: 20158K->20156K(1067008K)], 0.0285388 secs] [Times: user=0.11 sys=0.00, real=0.03 secs]
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>2020-11-20T17:19:43.794-0800: 1.352: [Full GC (Metadata GC Threshold) [PSYoungGen: 10082K-&gt;0K(89600K)] [ParOldGen: 32K-&gt;9638K(204800K)] 10114K-&gt;9638K(294400K), [Metaspace: 20158K-&gt;20156K(1067008K)], 0.0285388 secs] [Times: user=0.11 sys=0.00, real=0.03 secs]</code></pre>
+</div>
 
 ![Full GC 一行日志的分段解析](/imgs/jvm/gc-logs/5d35b647a2c7e4a90db70219afb4a7b3.png)
 
@@ -281,40 +287,43 @@ public class GCUseTest {
 
 在本机 JDK 17 上，这段代码**三种收集器都 OOM 了**。先看 Serial：
 
-```text
-$ java -Xms10m -Xmx10m -XX:+UseSerialGC -Xlog:gc -cp . GCUseTest
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -Xms10m -Xmx10m -XX:+UseSerialGC -Xlog:gc -cp . GCUseTest
 [0.009s][info][gc] Using Serial
-[0.032s][info][gc] GC(0) Pause Young (Allocation Failure) 0M->0M(9M) 0.485ms
-[0.033s][info][gc] GC(1) Pause Young (Allocation Failure) 2M->2M(9M) 0.540ms
-[0.034s][info][gc] GC(2) Pause Young (Allocation Failure) 4M->4M(9M) 0.259ms
-[0.034s][info][gc] GC(3) Pause Young (Allocation Failure) 6M->6M(9M) 0.253ms
-[0.034s][info][gc] GC(4) Pause Full (Allocation Failure) 6M->6M(9M) 0.485ms
-[0.035s][info][gc] GC(5) Pause Full (Allocation Failure) 6M->6M(9M) 0.842ms
-Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
-```
+[0.032s][info][gc] GC(0) Pause Young (Allocation Failure) 0M-&gt;0M(9M) 0.485ms
+[0.033s][info][gc] GC(1) Pause Young (Allocation Failure) 2M-&gt;2M(9M) 0.540ms
+[0.034s][info][gc] GC(2) Pause Young (Allocation Failure) 4M-&gt;4M(9M) 0.259ms
+[0.034s][info][gc] GC(3) Pause Young (Allocation Failure) 6M-&gt;6M(9M) 0.253ms
+[0.034s][info][gc] GC(4) Pause Full (Allocation Failure) 6M-&gt;6M(9M) 0.485ms
+[0.035s][info][gc] GC(5) Pause Full (Allocation Failure) 6M-&gt;6M(9M) 0.842ms
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space</code></pre>
+</div>
 
 这段日志本身就很有教学价值，注意 `2M->2M`、`4M->4M`、`6M->6M`：**前后一样大，回收率 0%**。因为三个数组都是强引用的局部变量，一个都没死。GC(4)、(5) 连做两次 Full，也只回收了 0，最后 OOM——**这是"要得比有的多"，不是内存泄漏**。
 
 Parallel 也一样：
 
-```text
-$ java -Xms10m -Xmx10m -XX:+UseParallelGC -Xlog:gc -cp . GCUseTest
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -Xms10m -Xmx10m -XX:+UseParallelGC -Xlog:gc -cp . GCUseTest
 [0.009s][info][gc] Using Parallel
-[0.035s][info][gc] GC(0) Pause Young (Allocation Failure) 6M->6M(9M) 0.576ms
-[0.035s][info][gc] GC(1) Pause Young (Allocation Failure) 6M->6M(9M) 0.331ms
-[0.037s][info][gc] GC(2) Pause Full (Allocation Failure) 6M->6M(9M) 1.701ms
-[0.037s][info][gc] GC(3) Pause Young (Allocation Failure) 6M->6M(9M) 0.095ms
-[0.039s][info][gc] GC(4) Pause Full (Allocation Failure) 6M->6M(9M) 1.740ms
-Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
-```
+[0.035s][info][gc] GC(0) Pause Young (Allocation Failure) 6M-&gt;6M(9M) 0.576ms
+[0.035s][info][gc] GC(1) Pause Young (Allocation Failure) 6M-&gt;6M(9M) 0.331ms
+[0.037s][info][gc] GC(2) Pause Full (Allocation Failure) 6M-&gt;6M(9M) 1.701ms
+[0.037s][info][gc] GC(3) Pause Young (Allocation Failure) 6M-&gt;6M(9M) 0.095ms
+[0.039s][info][gc] GC(4) Pause Full (Allocation Failure) 6M-&gt;6M(9M) 1.740ms
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space</code></pre>
+</div>
 
 G1 更彻底，连 GC 日志都没来得及打，直接 OOM。而 64MB 堆就一切正常：
 
-```text
-$ java -Xms64m -Xmx64m -Xlog:gc -cp . GCUseTest
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -Xms64m -Xmx64m -Xlog:gc -cp . GCUseTest
 [0.008s][info][gc] Using G1
-10485760
-```
+10485760</code></pre>
+</div>
 
 ### 为什么原稿的演示今天不复现
 
@@ -332,21 +341,22 @@ $ java -Xms64m -Xmx64m -Xlog:gc -cp . GCUseTest
 
 下面是本机 `GCTest`（每 40ms 分配 100KB，20 次清一次）在 64MB G1 下的详细日志：
 
-```text
-[9.878s][info][gc,start    ] GC(0) Pause Young (Normal) (G1 Evacuation Pause)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[9.878s][info][gc,start    ] GC(0) Pause Young (Normal) (G1 Evacuation Pause)
 [9.878s][info][gc,task     ] GC(0) Using 2 workers of 15 for evacuation
 [9.879s][info][gc,phases   ] GC(0)   Pre Evacuate Collection Set: 0.0ms
 [9.879s][info][gc,phases   ] GC(0)   Merge Heap Roots: 0.0ms
 [9.879s][info][gc,phases   ] GC(0)   Evacuate Collection Set: 0.9ms
 [9.879s][info][gc,phases   ] GC(0)   Post Evacuate Collection Set: 0.1ms
-[9.879s][info][gc,heap     ] GC(0) Eden regions: 23->0(31)
-[9.879s][info][gc,heap     ] GC(0) Survivor regions: 0->2(3)
-[9.879s][info][gc,heap     ] GC(0) Old regions: 0->0
-[9.879s][info][gc,heap     ] GC(0) Humongous regions: 0->0
-[9.879s][info][gc,metaspace] GC(0) Metaspace: 169K(384K)->169K(384K) NonClass: 160K(256K)->160K(256K)
-[9.879s][info][gc          ] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 22M->1M(64M) 1.166ms
-[9.879s][info][gc,cpu      ] GC(0) User=0.00s Sys=0.00s Real=0.00s
-```
+[9.879s][info][gc,heap     ] GC(0) Eden regions: 23-&gt;0(31)
+[9.879s][info][gc,heap     ] GC(0) Survivor regions: 0-&gt;2(3)
+[9.879s][info][gc,heap     ] GC(0) Old regions: 0-&gt;0
+[9.879s][info][gc,heap     ] GC(0) Humongous regions: 0-&gt;0
+[9.879s][info][gc,metaspace] GC(0) Metaspace: 169K(384K)-&gt;169K(384K) NonClass: 160K(256K)-&gt;160K(256K)
+[9.879s][info][gc          ] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 22M-&gt;1M(64M) 1.166ms
+[9.879s][info][gc,cpu      ] GC(0) User=0.00s Sys=0.00s Real=0.00s</code></pre>
+</div>
 
 这几行的信息密度远高于 `-Xlog:gc`：
 

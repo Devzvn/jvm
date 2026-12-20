@@ -26,20 +26,21 @@ jmap -help
 
 原稿列了 7 个选项：`-dump`、`-finalizerinfo`、`-heap`、`-histo`、`-permstat`、`-F`、`-j<flag>`。**今天只剩 4 个**。本机实测：
 
-```text
-$ jmap -help
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jmap -help
 Usage:
-    jmap -clstats <pid>
+    jmap -clstats &lt;pid&gt;
         to connect to running process and print class loader statistics
-    jmap -finalizerinfo <pid>
+    jmap -finalizerinfo &lt;pid&gt;
         to connect to running process and print information on objects awaiting finalization
-    jmap -histo[:[<histo-options>]] <pid>
+    jmap -histo[:[&lt;histo-options&gt;]] &lt;pid&gt;
         to connect to running process and print histogram of java object heap
-    jmap -dump:<dump-options> <pid>
+    jmap -dump:&lt;dump-options&gt; &lt;pid&gt;
         to connect to running process and dump java heap
     jmap -? -h --help
-        to print this help message
-```
+        to print this help message</code></pre>
+</div>
 
 对照原稿的清单：
 
@@ -55,19 +56,21 @@ Usage:
 
 `-heap` 的实际表现：
 
-```text
-$ jmap -heap 34380
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jmap -heap 34380
 Error: -heap option used
-Cannot connect to core dump or remote debug server. Use jhsdb jmap instead
-```
+Cannot connect to core dump or remote debug server. Use jhsdb jmap instead</code></pre>
+</div>
 
 报错信息让你改用 `jhsdb jmap`。在 Windows 上这条路也走不通：
 
-```text
-$ jhsdb jmap --heap --pid 34380
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jhsdb jmap --heap --pid 34380
 Attaching to process ID 34380, please wait...
-Error attaching to process: Windbg Error: WaitForEvent failed! (hr: 0x80070057)
-```
+Error attaching to process: Windbg Error: WaitForEvent failed! (hr: 0x80070057)</code></pre>
+</div>
 
 `jhsdb` 依赖调试器（Windows 要 Windbg、Linux 要 ptrace 权限），容器和普通用户都很难满足。**所以想看堆分区信息，正确做法是用 `jcmd GC.heap_info`**，下一篇的 `jcmd` 会给出实测输出。这是本节最实用的一条替换关系：`jmap -heap` → `jcmd GC.heap_info`。
 
@@ -117,8 +120,9 @@ jmap -heap PID     # JDK 17 已移除，改 jcmd GC.heap_info
 jmap -histo PID    # 对象直方图
 ```
 
-```text
-$ jmap -histo 34380 | head -8
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jmap -histo 34380 | head -8
  num     #instances         #bytes  class name (module)
 -------------------------------------------------------
    1:          2475       27609272  [B (java.base@17.0.17)
@@ -126,8 +130,8 @@ $ jmap -histo 34380 | head -8
    3:           136         142360  [C (java.base@17.0.17)
    4:           540          66536  java.lang.Class (java.base@17.0.17)
    5:           831          58616  [Ljava.lang.Object; (java.base@17.0.17)
-   6:          2123          50952  java.lang.String (java.base@17.0.17)
-```
+   6:          2123          50952  java.lang.String (java.base@17.0.17)</code></pre>
+</div>
 
 这张表读三件事：
 
@@ -281,8 +285,9 @@ public class DeadLockTest {
 
 `jstack` 直接把它点出来：
 
-```text
-$ jstack 21916
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jstack 21916
 Found one Java-level deadlock:
 =============================
 "t1-holds-A":
@@ -297,17 +302,17 @@ Java stack information for the threads listed above:
 ===================================================
 "t1-holds-A":
 	at DeadLockTest.lambda$main$0(DeadLockTest.java:9)
-	- waiting to lock <0x0000000622943328> (a java.lang.Object)
-	- locked <0x0000000622943318> (a java.lang.Object)
+	- waiting to lock &lt;0x0000000622943328&gt; (a java.lang.Object)
+	- locked &lt;0x0000000622943318&gt; (a java.lang.Object)
 	at DeadLockTest$$Lambda$1/0x0000019224000a00.run(Unknown Source)
 	at java.lang.Thread.run(java.base@17.0.17/Thread.java:842)
 "t2-holds-B":
 	at DeadLockTest.lambda$main$1(DeadLockTest.java:15)
-	- waiting to lock <0x0000000622943318> (a java.lang.Object)
-	- locked <0x0000000622943328> (a java.lang.Object)
+	- waiting to lock &lt;0x0000000622943318&gt; (a java.lang.Object)
+	- locked &lt;0x0000000622943328&gt; (a java.lang.Object)
 
-Found 1 deadlock.
-```
+Found 1 deadlock.</code></pre>
+</div>
 
 这段输出里有几处能直接对上前面几组的知识：
 
@@ -338,8 +343,9 @@ jcmd PID 具体命令     # 执行
 
 实测：
 
-```text
-$ jcmd -l
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jcmd -l
 8872 jdk.jcmd/sun.tools.jcmd.JCmd -l
 34380 GCTest
 
@@ -355,8 +361,8 @@ GC.class_histogram
 GC.finalizer_info
 GC.heap_dump
 GC.heap_info
-...
-```
+...</code></pre>
+</div>
 
 原稿列了一份值得探索的命令清单，这里按用途重排，并标注最常用的几条：
 
@@ -407,14 +413,15 @@ VM.unlock_commercial_features
 
 最值得记住的是 `GC.heap_info`，因为它补上了 `jmap -heap` 被移除后的空缺：
 
-```text
-$ jcmd 34380 GC.heap_info
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jcmd 34380 GC.heap_info
 34380:
  garbage-first heap   total 61440K, used 17560K [0x00000000fc400000, 0x0000000100000000)
   region size 1024K, 18 young (18432K), 2 survivors (2048K)
  Metaspace       used 173K, committed 384K, reserved 1114112K
-  class space    used 8K, committed 128K, reserved 1048576K
-```
+  class space    used 8K, committed 128K, reserved 1048576K</code></pre>
+</div>
 
 这段输出比 `jmap -heap` 更适合 G1，因为它给的是**Region 口径**：
 

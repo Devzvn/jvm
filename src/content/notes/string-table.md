@@ -55,8 +55,9 @@ System.out.println(r2);         // mbc
 System.out.println(r1 == r2);   // false
 ```
 
-```text
-true
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>true
 false
 hello
 abc
@@ -65,8 +66,8 @@ abcdef
 false
 abc
 mbc
-false
-```
+false</code></pre>
+</div>
 
 `String` 的每个“修改”方法都返回新对象，原对象一个字节都不变。这就是为什么循环里用 `+` 拼接会不断产生垃圾。
 
@@ -214,18 +215,19 @@ s.toString();        // 约等于 new String("ab")
 
 **JDK 9 起**：`invokedynamic` + `StringConcatFactory.makeConcatWithConstants`。实测字节码：
 
-```text
-0: new           #7      // class java/lang/String
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: new           #7      // class java/lang/String
 3: dup
 4: ldc           #9      // String a
-6: invokespecial #11     // String.<init>
+6: invokespecial #11     // String.&lt;init&gt;
 9: astore_1
 10: new          #7      // class java/lang/String
 13: dup
 14: ldc          #14     // String b
 16: invokespecial #11
-19: invokedynamic #18, 0 // InvokeDynamic #0:makeConcatWithConstants
-```
+19: invokedynamic #18, 0 // InvokeDynamic #0:makeConcatWithConstants</code></pre>
+</div>
 
 没有 `StringBuilder`，拼接点直接是一条 `invokedynamic`，配方里用 `\u0001` 当占位符。好处是拼接策略可以替换，而且 JIT 能把整个拼接内联优化。
 
@@ -254,10 +256,11 @@ static void append(int n) {
 }
 ```
 
-```text
-plus   = 402 ms
-append = 3 ms
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>plus   = 402 ms
+append = 3 ms</code></pre>
+</div>
 
 差距在两个地方：
 
@@ -392,13 +395,14 @@ System.out.println(a1 == a2);     // true（JDK 7+）；JDK 6 为 false
 String str = new String("ab");
 ```
 
-```text
-0: new           #2      // class java/lang/String
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: new           #2      // class java/lang/String
 3: dup
 4: ldc           #3      // String ab
-6: invokespecial #4      // String.<init>
-9: astore_1
-```
+6: invokespecial #4      // String.&lt;init&gt;
+9: astore_1</code></pre>
+</div>
 
 两个对象：`ldc` 取的字面量（池里没有就先创建），以及 `new` 在堆上创建的那个。如果池里已有 `"ab"`，就只有堆上那一个。
 
@@ -475,9 +479,10 @@ String key = (a + ":" + b).intern();   // 池没有淘汰策略
 
 ![StringTable 的大小用 StringTableSize 设置](/imgs/jvm/string-table/image-20231218182927020.png)
 
-```text
-StringTableSize = 65536    {default}
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>StringTableSize = 65536    {default}</code></pre>
+</div>
 
 表长决定 `intern()` 的速度：表小、冲突多、链长，每次查找都在链表上走。100 万个字符串实测：
 
@@ -491,15 +496,16 @@ StringTableSize = 65536    {default}
 
 ![100 万次 intern 的耗时（ms 级输出）](/imgs/jvm/string-table/image-20201117203834455.png)
 
-```text
-StringTable statistics:
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>StringTable statistics:
 Number of buckets       :     32768 =    262144 bytes, each 8
 Number of entries       :   1002295 =  16036720 bytes, each 16
 Number of literals      :   1002295 =  48191200 bytes, avg  48.000
 Total footprint         :           =  64490064 bytes
 Average bucket size     :    30.588
-Maximum bucket size     :        78
-```
+Maximum bucket size     :        78</code></pre>
+</div>
 
 桶加到 100 万时 footprint 从 64MB 涨到 72MB，多的 8MB 是桶数组本身（每个桶 8 字节）。**8MB 换 25 倍速度**，在大量 intern 的场景下很划算。
 

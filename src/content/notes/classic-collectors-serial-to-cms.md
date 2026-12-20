@@ -152,10 +152,11 @@ jinfo -flag UseG1GC <pid>
 
 本机 JDK 17 的输出（截取相关部分）：
 
-```text
--XX:ConcGCThreads=4 -XX:G1ConcRefinementThreads=15 -XX:+UseG1GC ...
-java version "17.0.17" 2025-10-21 LTS
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-XX:ConcGCThreads=4 -XX:G1ConcRefinementThreads=15 -XX:+UseG1GC ...
+java version "17.0.17" 2025-10-21 LTS</code></pre>
+</div>
 
 `-XX:+UseG1GC` 直接写在命令行参数里——这就是 `PrintCommandLineFlags` 的用处：它打印的是**虚拟机实际生效的、由人或者人体工学决定的参数**，不是默认值表。
 
@@ -208,11 +209,12 @@ Serial 是最基本、历史最悠久的收集器，JDK 1.3 之前回收新生�
 
 `-XX:+UseParNewGC` 在 **JDK 9 弃用、JDK 10 移除**（JDK-8151084）。本机 JDK 17 实测：
 
-```text
-$ java -XX:+UseParNewGC -version
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -XX:+UseParNewGC -version
 Unrecognized VM option 'UseParNewGC'
-Error: Could not create the Java Virtual Machine.
-```
+Error: Could not create the Java Virtual Machine.</code></pre>
+</div>
 
 不是警告，是**启动失败**。CMS 在 JDK 14 删除后，ParNew 失去了唯一的搭档，今天没有任何参数能选中它。它留在教材里的价值是解释"并行回收"这一档，而不是配置选项。
 
@@ -329,11 +331,12 @@ CMS 采用标记-清除，回收后必然产生碎片，为新对象分配时**�
 - **JDK 14**：删除 CMS（JEP 363）。原稿记录的行为是：不报错，只给 Warning，JVM 自动回退到默认 GC 继续启动。
 - **JDK 17 及以后**：参数从识别表里彻底移除。本机实测：
 
-```text
-$ java -XX:+UseConcMarkSweepGC -version
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -XX:+UseConcMarkSweepGC -version
 Unrecognized VM option 'UseConcMarkSweepGC'
-Error: Could not create the Java Virtual Machine.
-```
+Error: Could not create the Java Virtual Machine.</code></pre>
+</div>
 
 原稿那句"不会报错，只是警告"只在 JDK 14 成立。**从某个版本开始，废弃参数会从"警告并忽略"变成"未识别并退出"**，升级前必须清理启动脚本。第 27 篇的 JVMCI 参数也是同一种情况。
 

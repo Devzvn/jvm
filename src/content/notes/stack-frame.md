@@ -44,8 +44,9 @@ public void testAddOperation() {
 }
 ```
 
-```text
-public void testAddOperation();
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>public void testAddOperation();
   Code:
     stack=2, locals=4, args_size=1
        0: bipush        15
@@ -62,8 +63,8 @@ public void testAddOperation();
         0      11     0  this   LStackTest2;
         3       8     1     i   B
         6       5     2     j   I
-       10       1     3     k   I
-```
+       10       1     3     k   I</code></pre>
+</div>
 
 `args_size=1` 是没有显式参数，`locals=4` 是 4 个 slot，`stack=2` 是操作数栈最大深度。
 
@@ -83,12 +84,13 @@ static long mix(int a, long b, double c, String s) {
 }
 ```
 
-```text
-static long mix(int, long, double, java.lang.String);
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>static long mix(int, long, double, java.lang.String);
   descriptor: (IJDLjava/lang/String;)J
   Code:
-    stack=4, locals=9, args_size=4
-```
+    stack=4, locals=9, args_size=4</code></pre>
+</div>
 
 | 变量 | slot 编号 | 占用 |
 | --- | --- | --- |
@@ -111,13 +113,14 @@ int inst(int a, long b) {
 }
 ```
 
-```text
-int inst(int, long);
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>int inst(int, long);
   Code:
     stack=3, locals=4, args_size=3
        0: aload_0
-       1: getfield      #7                  // Field base:I
-```
+       1: getfield      #7                  // Field base:I</code></pre>
+</div>
 
 `args_size=3`（`this` + `int` + `long`），`locals=4`。多出来的那个就是 slot 0。第一条指令 `aload_0` 把 `this` 压栈，紧接着 `getfield` 取字段——实例方法访问自己的字段，第一步永远是取 slot 0。
 
@@ -300,11 +303,12 @@ JIT 编译之后这套机制就不重要了：编译器直接把局部变量和�
 
 **异常返回**。返回地址不由栈帧保存，而是查当前方法的**异常表**：
 
-```text
-Exception table:
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Exception table:
    from    to  target type
-       0     8    11   Class java/lang/Exception
-```
+       0     8    11   Class java/lang/Exception</code></pre>
+</div>
 
 意思是 `[0, 8)` 这段指令内抛出 `Exception`，跳到偏移 11 继续执行。没匹配到就抛给调用者，调用者的异常表继续查。
 

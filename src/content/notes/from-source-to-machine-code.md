@@ -125,9 +125,10 @@ javac Hello.java
 od -A x -t x1z -N 16 Hello.class
 ```
 
-```text
-000000 ca fe ba be 00 00 00 3d 00 1d 0a 00 02 00 03 07  >.......=........<
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>000000 ca fe ba be 00 00 00 3d 00 1d 0a 00 02 00 03 07  &gt;.......=........&lt;</code></pre>
+</div>
 
 逐段读这 16 个字节，Class 文件的骨架就出来了：
 
@@ -150,9 +151,10 @@ od -A x -t x1z -N 16 Hello.class
 java Hello
 ```
 
-```text
-hello, jvm
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>hello, jvm</code></pre>
+</div>
 
 注意这里没有第二个编译产物落地。`java` 启动的是一个虚拟机进程，它读入 `Hello.class`，把 `main` 所在的类加载进来，然后开始执行 `main` 里的字节码。
 

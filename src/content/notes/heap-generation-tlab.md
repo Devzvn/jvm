@@ -33,15 +33,16 @@ public class HeapSpaceInitial {
 }
 ```
 
-```text
-$ java -Xms100m -Xmx100m HeapSpaceInitial
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -Xms100m -Xmx100m HeapSpaceInitial
 -Xms : 100M
 -Xmx : 100M
 
 $ java -Xms600m -Xmx600m HeapSpaceInitial
 -Xms : 600M
--Xmx : 600M
-```
+-Xmx : 600M</code></pre>
+</div>
 
 两个进程各拿到自己那份，互不影响。把 `-Xmx` 设成同一个值也仍然各占一份——**堆是进程级的，不是机器级的**。
 
@@ -156,9 +157,10 @@ List<long[]> list = new ArrayList<>();
 while (true) list.add(new long[1024 * 128]);   // 每个 1MB
 ```
 
-```text
--Xms32m -Xmx32m  ->  chunks=15 -> Java heap space
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-Xms32m -Xmx32m  -&gt;  chunks=15 -&gt; Java heap space</code></pre>
+</div>
 
 32MB 的堆塞进 15 个 1MB 数组就满了，差的那些是 region 预留、数组对象头和正在回收的区域。
 
@@ -168,10 +170,11 @@ while (true) list.add(new long[1024 * 128]);   // 每个 1MB
 
 两个参数控制比例，本机默认值：
 
-```text
-NewRatio              = 2    # 老年代 : 新生代 = 2 : 1，新生代占堆 1/3
-SurvivorRatio         = 8    # Eden : 单个 Survivor = 8 : 1
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>NewRatio              = 2
+SurvivorRatio         = 8</code></pre>
+</div>
 
 所以默认是 **Eden : S0 : S1 = 8 : 1 : 1**。`-XX:NewRatio=4` 表示新生代占 1/5、老年代占 4/5，适合生命周期长的对象偏多的应用。
 
@@ -277,13 +280,14 @@ Major GC 和 Full GC 的 STW 时间通常是 Minor GC 的 10 倍以上，这也�
 
 一次真实的年轻代回收（256MB 堆，64 个 100KB 数组被长期持有，同时不断产生 8KB 短命对象）：
 
-```text
--Xms256m -Xmx256m -Xlog:gc
-[0.038s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 23M->7M(256M) 1.265ms
-[0.046s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 36M->7M(256M) 0.655ms
-[0.067s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 159M->7M(256M) 0.466ms
-[0.076s][info][gc] GC(3) Pause Young (Normal) (G1 Evacuation Pause) 159M->7M(256M) 0.292ms
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-Xms256m -Xmx256m -Xlog:gc
+[0.038s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 23M-&gt;7M(256M) 1.265ms
+[0.046s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 36M-&gt;7M(256M) 0.655ms
+[0.067s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 159M-&gt;7M(256M) 0.466ms
+[0.076s][info][gc] GC(3) Pause Young (Normal) (G1 Evacuation Pause) 159M-&gt;7M(256M) 0.292ms</code></pre>
+</div>
 
 `159M->7M` 读作：回收前堆占用 159M，回收后 7M。那 7M 里 6.4MB 是被 `hold` 持有的数组，几乎不动；每轮产生的短命对象全部被清掉。`G1 Evacuation Pause` 说明这次用的是复制（evacuation），把活对象搬到新 region，然后整块释放旧 region。
 
@@ -343,14 +347,15 @@ Eden: [ TLAB-1 ][ TLAB-2 ][ TLAB-3 ] ... [ 共享剩余区 ]
 
 默认参数（本机实测）：
 
-```text
-UseTLAB                = true
-TLABSize               = 0        # 0 表示按 Eden 大小和线程数自动计算
-TLABWasteTargetPercent = 1        # 所有 TLAB 最多浪费 Eden 的 1%
-MinTLABSize            = 2048     # 最小 2KB
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>UseTLAB                = true
+TLABSize               = 0
+TLABWasteTargetPercent = 1
+MinTLABSize            = 2048</code></pre>
+</div>
 
-`TLABWasteTargetPercent=1` 常被读成“TLAB 占 Eden 的 1%”，其实它控制的是**浪费预算**：所有 TLAB 加起来最多浪费 Eden 的 1%，虚拟机据此反推单个 TLAB 多大。线程越多，单个 TLAB 越小。
+`TLABSize = 0` 表示按 Eden 大小和线程数自动计算，`MinTLABSize = 2048` 即最小 2KB。`TLABWasteTargetPercent=1` 常被读成“TLAB 占 Eden 的 1%”，其实它控制的是**浪费预算**：所有 TLAB 加起来最多浪费 Eden 的 1%，虚拟机据此反推单个 TLAB 多大。线程越多，单个 TLAB 越小。
 
 分配路径因此是三级：
 
@@ -490,10 +495,11 @@ static void alloc(int i) {
 }
 ```
 
-```text
-不逃逸（alloc 内部创建，不出方法）    : 0 MB for 10M objects
-逃逸（对象写进静态数组）              : 228 MB for 10M objects
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>不逃逸（alloc 内部创建，不出方法）    : 0 MB for 10M objects
+逃逸（对象写进静态数组）              : 228 MB for 10M objects</code></pre>
+</div>
 
 228MB ÷ 1000 万 ≈ 24 字节/对象，正好是 12 字节对象头 + 8 字节字段 + 对齐。
 

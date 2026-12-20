@@ -43,9 +43,10 @@ add:
 
 对应的机器码只有四个字节：
 
-```text
-8d 04 11   c3
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>8d 04 11   c3</code></pre>
+</div>
 
 `8d 04 11` 是 `lea` 指令的编码，`c3` 是 `ret`。没有注释的话，没人能从这四个字节里看出它在做加法。这就是"可读性太差"的具体含义。
 
@@ -109,12 +110,13 @@ static int add(int a, int b) {
 }
 ```
 
-```text
-0: iload_0
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: iload_0
 1: iload_1
 2: iadd
-3: ireturn
-```
+3: ireturn</code></pre>
+</div>
 
 这四条指令的编码是 `1a 1b 60 ac`，也是四个字节。字节数一样，语义密度完全不同：
 

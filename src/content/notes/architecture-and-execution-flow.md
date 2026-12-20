@@ -151,8 +151,9 @@ public class StackStruTest {
 javap -v StackStruTest.class
 ```
 
-```text
-public static void main(java.lang.String[]);
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>public static void main(java.lang.String[]);
   descriptor: ([Ljava/lang/String;)V
   flags: (0x0009) ACC_PUBLIC, ACC_STATIC
   Code:
@@ -166,15 +167,16 @@ public static void main(java.lang.String[]);
     LocalVariableTable:
       Start  Length  Slot  Name   Signature
           0       3     0  args   [Ljava/lang/String;
-          2       1     1     i   I
-```
+          2       1     1     i   I</code></pre>
+</div>
 
 只有 `iconst_5`——**常量折叠在编译期就完成了**，`2 + 3` 这个加法根本没有出现在字节码里。`stack=1` 也说明操作数栈最深只用了一格。
 
 如果写成三个变量，字节码才是八条：
 
-```text
-0: iconst_2
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: iconst_2
 1: istore_1
 2: iconst_3
 3: istore_2
@@ -185,8 +187,8 @@ public static void main(java.lang.String[]);
 8: getstatic     #7    // Field java/lang/System.out:Ljava/io/PrintStream;
 11: iload_3
 12: invokevirtual #13   // Method java/io/PrintStream.println:(I)V
-15: return
-```
+15: return</code></pre>
+</div>
 
 这个对比值得记住：**你写的算术不一定进字节码**。凡是编译器能算出结果的常量表达式，都不会留到运行时。
 

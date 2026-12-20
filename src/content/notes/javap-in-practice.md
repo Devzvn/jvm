@@ -61,20 +61,21 @@ javap -c -p BytecodeTour.class
 
 开头几行是类声明和字段，接着是构造器，然后是方法。先别急着逐条读，先数一遍有几个方法、有没有不认识的名字：
 
-```text
-public class BytecodeTour {
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>public class BytecodeTour {
   private int counter;
 
   public BytecodeTour();
-  public int sum(java.util.List<java.lang.Integer>);
+  public int sum(java.util.List&lt;java.lang.Integer&gt;);
   public java.lang.String greet(java.lang.String);
-  public java.util.function.Function<java.lang.Integer, java.lang.Integer> doubler();
+  public java.util.function.Function&lt;java.lang.Integer, java.lang.Integer&gt; doubler();
   public int safeDivide(int, int);
   public synchronized void inc();
   public int pick(int);
   private static java.lang.Integer lambda$doubler$0(java.lang.Integer);
-}
-```
+}</code></pre>
+</div>
 
 源码里写了 8 个方法（含隐式构造器），这里有 8 个。多出来的 `lambda$doubler$0` 是编译器生成的，名字格式固定：`lambda$<外围方法名>$<序号>`。看到这种名字，就知道某个 lambda 落地成了静态方法。
 
@@ -82,12 +83,13 @@ public class BytecodeTour {
 
 构造器永远是同一个模板，拿来熟悉栈的读法最合适：
 
-```text
-public BytecodeTour();
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>public BytecodeTour();
    0: aload_0
-   1: invokespecial #1    // Method java/lang/Object."<init>":()V
-   4: return
-```
+   1: invokespecial #1    // Method java/lang/Object."&lt;init&gt;":()V
+   4: return</code></pre>
+</div>
 
 `aload_0` 把槽位 0 的 `this` 压栈，`invokespecial` 用它调用父类构造器。实例方法的槽位 0 永远是 `this`，这就是为什么局部变量从 1 开始编号。静态方法没有 `this`，槽位就从 0 开始——`Fold.f()` 里 `istore_0` 存的正是那个局部变量 `i`。
 
@@ -97,28 +99,31 @@ public BytecodeTour();
 
 `greet` 只有三行字节码：
 
-```text
-public java.lang.String greet(java.lang.String);
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>public java.lang.String greet(java.lang.String);
    0: aload_1
    1: invokedynamic #29,  0    // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
-   6: areturn
-```
+   6: areturn</code></pre>
+</div>
 
 `#29` 是常量池下标，后面的 `0` 是引导方法表下标。要弄清楚它到底调什么，得去 `javap -v` 里查两处：
 
-```text
-  #29 = InvokeDynamic      #0:#30         // #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>  #29 = InvokeDynamic      #0:#30         // #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
   #30 = NameAndType        #31:#32        // makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
   #31 = Utf8               makeConcatWithConstants
-  #32 = Utf8               (Ljava/lang/String;)Ljava/lang/String;
-```
+  #32 = Utf8               (Ljava/lang/String;)Ljava/lang/String;</code></pre>
+</div>
 
-```text
-BootstrapMethods:
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>BootstrapMethods:
   0: #69 REF_invokeStatic java/lang/invoke/StringConcatFactory.makeConcatWithConstants:(...)
     Method arguments:
-      #75 hello, \u0001
-```
+      #75 hello, \u0001</code></pre>
+</div>
 
 把这几处串起来，结论才完整：调用点由 `StringConcatFactory.makeConcatWithConstants` 引导，方法类型是"一个 `String` 参数、返回 `String`"，配方是字面量 `hello, ` 加一个占位符 `\u0001`。
 
@@ -126,19 +131,21 @@ BootstrapMethods:
 
 这种"`-c` 看到下标 → `-v` 查常量池 → 再看 `BootstrapMethods`"的三步走，是读所有 `invokedynamic` 的固定流程。lambda 也一样：
 
-```text
-1: invokedynamic #33,  0    // InvokeDynamic #1:apply:()Ljava/util/function/Function;
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>1: invokedynamic #33,  0    // InvokeDynamic #1:apply:()Ljava/util/function/Function;</code></pre>
+</div>
 
 `#1` 号引导方法指向 `LambdaMetafactory.metafactory`，它的参数表把"接口方法"和"实现方法"接了起来：
 
-```text
-  1: #77 REF_invokeStatic java/lang/invoke/LambdaMetafactory.metafactory:(...)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>  1: #77 REF_invokeStatic java/lang/invoke/LambdaMetafactory.metafactory:(...)
     Method arguments:
       #84 (Ljava/lang/Object;)Ljava/lang/Object;
       #86 REF_invokeStatic BytecodeTour.lambda$doubler$0:(Ljava/lang/Integer;)Ljava/lang/Integer;
-      #89 (Ljava/lang/Integer;)Ljava/lang/Integer;
-```
+      #89 (Ljava/lang/Integer;)Ljava/lang/Integer;</code></pre>
+</div>
 
 三个参数分别是：`Function.apply` 擦除后的签名 `(Object)Object`、真正的实现方法 `lambda$doubler$0`、实例化后的签名 `(Integer)Integer`。`Function<Integer,Integer>` 的泛型在第二、三个参数里留下痕迹，而接口本身只有一个 `apply`。这也是为什么 lambda 不生成内部类：它只需要一个方法句柄加三条签名，剩下的交给 `LambdaMetafactory` 在运行时生成调用点。
 
@@ -146,8 +153,9 @@ BootstrapMethods:
 
 `sum` 是 for-each 加泛型，读它主要看三件事：迭代器、检查转换、拆箱。
 
-```text
- 2: aload_1
+<div class="run-result">
+<p>运行结果</p>
+<pre><code> 2: aload_1
  3: invokeinterface #7,  1    // List.iterator()
  8: astore_3
  9: aload_3
@@ -164,8 +172,8 @@ BootstrapMethods:
 36: istore_2
 37: goto          9
 40: iload_2
-41: ireturn
-```
+41: ireturn</code></pre>
+</div>
 
 三个 `invokeinterface` 每次迭代都要走接口分派，`checkcast` 和 `intValue` 是泛型与自动装箱的代价。这段代码在任何 JVM 上都不会因为"看起来简单"而变快，除非 JIT 把这一串内联掉——而能不能内联，取决于 `ArrayList$Itr.hasNext` 这类实现是否在编译时可见。
 
@@ -175,8 +183,9 @@ BootstrapMethods:
 
 `safeDivide` 的字节码只有七条，真正的信息在下面的表里：
 
-```text
-public int safeDivide(int, int);
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>public int safeDivide(int, int);
    0: iload_1
    1: iload_2
    2: idiv
@@ -186,8 +195,8 @@ public int safeDivide(int, int);
    6: ireturn
 Exception table:
    from    to  target type
-       0     3     4   Class java/lang/ArithmeticException
-```
+       0     3     4   Class java/lang/ArithmeticException</code></pre>
+</div>
 
 `from 0 to 3` 是左闭右开：偏移 0、1、2 在保护范围内，3 的 `ireturn` 不在。范围里抛出 `ArithmeticException`，控制流跳到 `target 4`，异常对象被压栈，所以 4 处第一条就是 `astore_3`。
 
@@ -197,16 +206,17 @@ Exception table:
 
 `inc()` 的字节码里找不到 `monitorenter`：
 
-```text
-public synchronized void inc();
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>public synchronized void inc();
    0: aload_0
    1: dup
    2: getfield      #39    // Field counter:I
    5: iconst_1
    6: iadd
    7: putfield      #39    // Field counter:I
-  10: return
-```
+  10: return</code></pre>
+</div>
 
 锁在访问标志里，`javap -v` 显示 `flags: (0x0021) ACC_PUBLIC, ACC_SYNCHRONIZED`。只有 `synchronized (obj) {}` 这种代码块才会生成 `monitorenter` / `monitorexit`。
 
@@ -214,13 +224,14 @@ public synchronized void inc();
 
 ## 第七步：switch 选了哪条指令
 
-```text
-   1: lookupswitch  { // 2
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>   1: lookupswitch  { // 2
                  1: 28
                  2: 31
            default: 34
-       }
-```
+       }</code></pre>
+</div>
 
 case 只有 1 和 2，编译器给的是 `lookupswitch` 而不是 `tableswitch`。判据是"密集度"：`tableswitch` 的表要覆盖最小值到最大值之间的每一个整数，空洞也要占一格；case 值拉得越开，浪费越大，超过阈值就换成有序查找。
 
@@ -297,12 +308,13 @@ public class JavapTest {
 
 **一、`2 + 3` 在字节码里是 `iconst_5`。** 常量折叠在前端编译就做完了：
 
-```text
-0: iconst_5
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: iconst_5
 1: istore_0
 2: iload_0
-3: ireturn
-```
+3: ireturn</code></pre>
+</div>
 
 源码里的两个 `iconst` 和一条 `iadd` 根本不会出现。想验证"编译器做了什么优化"，先确认这个优化不是在 `javac` 阶段就已经完成。
 

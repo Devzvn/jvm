@@ -64,9 +64,10 @@ public class RefCountGC {
 
 实际跑一下，日志里只有一个数字：
 
-```text
-GC(0) Pause Full (System.gc()) 13M->0M(8M) 0.992ms
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>GC(0) Pause Full (System.gc()) 13M-&gt;0M(8M) 0.992ms</code></pre>
+</div>
 
 `13M->0M`：GC 前堆里用了 13MB（两个 5MB 数组 + 类与运行时开销），GC 后几乎清零。两个对象**都被回收了**。这直接证明 **Java 用的不是引用计数算法**——如果是，它们应该留下来。
 
@@ -217,13 +218,14 @@ public class CanReliveObj {
 
 实测输出：
 
-```text
------------------第一次gc操作------------
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-----------------第一次gc操作------------
 调用当前类重写的 finalize() 方法
 obj is still alive
 -----------------第二次gc操作------------
-obj is dead
-```
+obj is dead</code></pre>
+</div>
 
 第一次 GC 时 `finalize()` 把 `this` 重新赋给静态字段，对象**自救成功**；第二次 GC 时 `finalize()` 不会再执行（终结器引用已被消费），对象被清除。
 

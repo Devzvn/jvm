@@ -129,9 +129,10 @@ G1 还增加了一种新的内存区域：**Humongous**（图中的 H），主�
 
 H 区是 G1 特有的一个容易踩坑的点。本机用一个 64MB 堆分配 1MB 数组，日志立刻出现：
 
-```text
-[0.034s][info][gc] GC(0) Pause Young (Concurrent Start) (G1 Humongous Allocation) 29M->26M(64M) 0.601ms
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[0.034s][info][gc] GC(0) Pause Young (Concurrent Start) (G1 Humongous Allocation) 29M-&gt;26M(64M) 0.601ms</code></pre>
+</div>
 
 `G1 Humongous Allocation` 就是"这些 1MB 对象在 64MB 堆里已经是 humongous"的证据。`-Xmx64m` 时 `G1HeapRegionSize` 实测取到下限 **1MB**，1MB 的数组正好等于一个 Region，远超"一半"的阈值，所以每次分配都直接进 H 区。**堆越小、Region 越小，普通对象越容易变成 humongous**，这是小堆跑 G1 性能不佳的一个具体原因。
 
@@ -216,11 +217,12 @@ SATB 是 G1 处理"浮动垃圾"的方式：**在标记开始时给整个堆拍�
 
 这个默认值变过：原稿写的是 **65%**，JDK 12 起上调到 85%，并且参数被标记为 experimental（要用 `-XX:+UnlockExperimentalVMOptions` 才打印得出来）。本机 JDK 17 实测：
 
-```text
-uintx G1MixedGCLiveThresholdPercent = 85 {experimental} {default}
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>uintx G1MixedGCLiveThresholdPercent = 85 {experimental} {default}
 uintx G1HeapWastePercent             =  5 {product}      {default}
-uintx G1MixedGCCountTarget           =  8 {product}      {default}
-```
+uintx G1MixedGCCountTarget           =  8 {product}      {default}</code></pre>
+</div>
 
 混合回收不一定要进行 8 次。`-XX:G1HeapWastePercent` 默认 **5%**（原稿写的是 10%，同样在 JDK 12 前后下调），意思是允许整个堆有 5% 的空间被浪费：如果发现可回收垃圾占堆比例低于 5%，就不再混合回收——因为 GC 会花很多时间但回收到的内存很少。
 
@@ -293,11 +295,12 @@ Shenandoah 是 OpenJDK 12 引入的低停顿收集器（JEP 189，JDK 15 转正 
 
 还有一条平台限制值得实测确认：
 
-```text
-$ java -XX:+UseShenandoahGC -version
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -XX:+UseShenandoahGC -version
 Error occurred during initialization of VM
-Option -XX:+UseShenandoahGC not supported
-```
+Option -XX:+UseShenandoahGC not supported</code></pre>
+</div>
 
 Windows 上的 HotSpot 不支持 Shenandoah（它主要在 Linux x64/aarch64 上提供）。**看到"某收集器性能更好"的文章，先确认它在你的平台上是否存在。**
 
@@ -327,11 +330,12 @@ ZGC 与 Shenandoah 目标高度相似：**在尽可能对吞吐量影响不大�
 
 本机 JDK 17 实测 ZGC 的日志形态：
 
-```text
-[0.013s][info][gc] Using The Z Garbage Collector
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[0.013s][info][gc] Using The Z Garbage Collector
 [0.078s][info][gc] Allocation Stall (main) 5.881ms
-[0.081s][info][gc] GC(0) Garbage Collection (Allocation Stall) 256M(100%)->74M(29%)
-```
+[0.081s][info][gc] GC(0) Garbage Collection (Allocation Stall) 256M(100%)-&gt;74M(29%)</code></pre>
+</div>
 
 注意这里没有 `Pause Young` 那样的行，出现的是 **Allocation Stall**：在极端分配压力下（256MB 堆、连续申请 1MB 数组），分配线程等空闲页等了 5–10ms。这**不是 GC 停顿**，是"回收速度跟不上分配速度"时的分配阻塞。正常负载下 ZGC 的停顿在亚毫秒级，这条日志恰好说明了极端场景下时间花在哪里。
 
@@ -343,11 +347,12 @@ Epsilon（JEP 318）是 "No-Op" 回收器：只分配、不回收。它的用途
 
 实测最能说明它的性格（`-Xmx128m`，连续分配）：
 
-```text
-[0.050s][info][gc] Heap: 128M reserved, 128M (100.00%) committed, 111M (87.42%) used
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[0.050s][info][gc] Heap: 128M reserved, 128M (100.00%) committed, 111M (87.42%) used
 [0.052s][info][gc] Heap: 128M reserved, 128M (100.00%) committed, 125M (98.36%) used
-Terminating due to java.lang.OutOfMemoryError: Java heap space
-```
+Terminating due to java.lang.OutOfMemoryError: Java heap space</code></pre>
+</div>
 
 堆一路涨到 98%，然后**直接终止**。没有一次回收尝试，也没有 Full GC。这就是"无操作"的字面含义。
 

@@ -95,9 +95,10 @@ HotSpot 的处理是把它做成一块**独立于 Java 堆的内存**，早期�
 
 元空间耗尽报：
 
-```text
-java.lang.OutOfMemoryError: Metaspace
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>java.lang.OutOfMemoryError: Metaspace</code></pre>
+</div>
 
 复现方式是用字节码工具不停生成新类。原稿里的做法是用 ASM 的 `ClassWriter` 循环 `defineClass`：
 
@@ -160,10 +161,11 @@ class Order {
 }
 ```
 
-```text
-Hello!
-1
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Hello!
+1</code></pre>
+</div>
 
 `order` 是 `null`，`order.hello()` 却能执行。因为静态方法的调用只看声明类型，不需要实例；编译器会把它编译成 `invokestatic Order.hello`，压根不读 `order` 这个引用。字段 `order.count` 同理。这是 Java 里少数“看起来要 NPE 其实不会”的写法，也说明静态成员属于类而不属于对象。
 
@@ -200,11 +202,12 @@ public class SimpleClass {
 Object obj = new Object();
 ```
 
-```text
-0: new           #2      // class java/lang/Object
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: new           #2      // class java/lang/Object
 3: dup
-4: invokespecial #4      // Method java/lang/Object."<init>":()V
-```
+4: invokespecial #4      // Method java/lang/Object."&lt;init&gt;":()V</code></pre>
+</div>
 
 `#2`、`#4` 就是常量池索引。虚拟机执行时按索引去表里查类名、方法名、参数类型。
 
@@ -324,17 +327,18 @@ JDK 7 做了一次搬迁，这是最容易混的一点：
 
 跑一个最简的 `Hello`：
 
-```text
-$ jcmd <pid> VM.metaspace
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jcmd &lt;pid&gt; VM.metaspace
 Total Usage - 14 loaders, 708 classes (653 shared):
   Non-Class:   15 chunks,      4.04 MB capacity,  484.00 KB ( 12%) committed,  414.48 KB ( 10%) used
       Class:   16 chunks,    275.00 KB capacity,   83.00 KB ( 30%) committed,   30.45 KB ( 11%) used
        Both:   31 chunks,      4.30 MB capacity,  567.00 KB ( 13%) committed,  444.93 KB ( 10%) used
 
 Virtual space:
-  Non-class space:       64.00 MB reserved,     512.00 KB ( <1%) committed
-      Class space:        1.00 GB reserved,     128.00 KB ( <1%) committed
-```
+  Non-class space:       64.00 MB reserved,     512.00 KB ( &lt;1%) committed
+      Class space:        1.00 GB reserved,     128.00 KB ( &lt;1%) committed</code></pre>
+</div>
 
 **708 个类只用 445KB。** 空跑的应用加载七百多个类（`java.base` 的核心类），元数据合计不到半兆。所以元空间本身不占多少内存，出问题一定是“类太多”。
 
@@ -368,9 +372,10 @@ Virtual space:
 -Xlog:class+unload=info      # 新式日志，只打卸载
 ```
 
-```text
-[0.312s][info][class,unload] unloading class SameName 0x00000008000c4400
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[0.312s][info][class,unload] unloading class SameName 0x00000008000c4400</code></pre>
+</div>
 
 类卸载发生在 Full GC 或并发标记的特定阶段，频率远低于对象回收。所以“元空间一直涨”通常不是回收不及时，而是确实有类在被持续创建。
 

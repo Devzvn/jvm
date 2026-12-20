@@ -67,12 +67,13 @@ TLAB 是主流路径，CAS 是 TLAB 用完时的兜底。
 
 按代码里的顺序完成：父类构造器 → 实例字段显式赋值 → 实例代码块 → 自己的构造器。字节码里就是 `new` 之后的 `invokespecial <init>`。
 
-```text
-0: new           #2      // class java/lang/Object
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>0: new           #2      // class java/lang/Object
 3: dup
-4: invokespecial #1      // Method java/lang/Object."<init>":()V
-7: astore_1
-```
+4: invokespecial #1      // Method java/lang/Object."&lt;init&gt;":()V
+7: astore_1</code></pre>
+</div>
 
 `new` 只负责分配并压引用，`dup` 复制一份引用（一份给 `<init>` 当 `this`，一份留给变量），`invokespecial` 才是初始化。**所以“`new` 完对象就可用了”是错的，`<init>` 返回之后才可用**。
 
@@ -145,15 +146,16 @@ static class OneLong { long a; }
 static class LongAndInt { long a; int b; }
 ```
 
-```text
-$ jcmd <pid> GC.class_histogram
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jcmd &lt;pid&gt; GC.class_histogram
    2:        200000        4800000  Sizes$LongAndInt
    3:        200000        4800000  Sizes$OneLong
    4:        200000        4800000  Sizes$ThreeInt
    5:        200000        4800000  Sizes$TwoInt
    6:        200000        3200000  Sizes$Empty
-   7:        200000        3200000  Sizes$OneInt
-```
+   7:        200000        3200000  Sizes$OneInt</code></pre>
+</div>
 
 总量除以 20 万：
 
@@ -204,10 +206,11 @@ JEP 534 提到已为 Project Valhalla 预留 4 位——64 位头不是终点，
 
 HotSpot 在 64 位平台默认开启：
 
-```text
-UseCompressedOops          = true    {ergonomic}
-UseCompressedClassPointers = true    {ergonomic}
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>UseCompressedOops          = true    {ergonomic}
+UseCompressedClassPointers = true    {ergonomic}</code></pre>
+</div>
 
 原理：堆内对象按 8 字节对齐，地址低 3 位永远是 0。存地址时右移 3 位，32 位就能表示 2^32 × 8 = **32GB**。取出来时左移 3 位还原。
 
@@ -218,11 +221,12 @@ UseCompressedClassPointers = true    {ergonomic}
 
 实测确认边界在 32GB 附近：
 
-```text
-$ java -Xmx31g -XX:+PrintFlagsFinal -version | grep Compressed
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -Xmx31g -XX:+PrintFlagsFinal -version | grep Compressed
      bool UseCompressedClassPointers = true   {ergonomic}
-     bool UseCompressedOops          = true   {ergonomic}
-```
+     bool UseCompressedOops          = true   {ergonomic}</code></pre>
+</div>
 
 `-Xmx32g` 以下自动开启，超过就关。这是 HotSpot 的自动决策，不是配置项。真要超过 32GB，要么接受非压缩指针，要么把大堆拆成多个 JVM。
 

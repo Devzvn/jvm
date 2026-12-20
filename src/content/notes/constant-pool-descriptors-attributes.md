@@ -68,14 +68,15 @@ published: false
 
 `javap -s` 直接打印描述符，比自己数括号省事：
 
-```text
-  private static final long BIG;
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>  private static final long BIG;
     descriptor: J
   private java.lang.String name;
     descriptor: Ljava/lang/String;
   public java.lang.String describe(java.lang.String);
-    descriptor: (Ljava/lang/String;)Ljava/lang/String;
-```
+    descriptor: (Ljava/lang/String;)Ljava/lang/String;</code></pre>
+</div>
 
 描述符不区分可见性，也不含泛型信息。`List<String>` 和 `List<Integer>` 的描述符都是 `Ljava/util/List;`——这是**类型擦除在文件层面的证据**。真实的泛型参数存在 `Signature` 属性里，只在编译期和反射时有用。
 
@@ -144,14 +145,15 @@ tag `2`（Unicode 字符串）早已废弃，`13`、`14` 从未使用。看到�
 
 真实输出比任何示意图都清楚。一个只有 `new Object()` 的类，常量池前六项是这样的：
 
-```text
-   #1 = Methodref          #2.#3      // java/lang/Object."<init>":()V
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>   #1 = Methodref          #2.#3      // java/lang/Object."&lt;init&gt;":()V
    #2 = Class              #4         // java/lang/Object
-   #3 = NameAndType        #5:#6      // "<init>":()V
+   #3 = NameAndType        #5:#6      // "&lt;init&gt;":()V
    #4 = Utf8               java/lang/Object
-   #5 = Utf8               <init>
-   #6 = Utf8               ()V
-```
+   #5 = Utf8               &lt;init&gt;
+   #6 = Utf8               ()V</code></pre>
+</div>
 
 读法是从下往上理解：`#1` 是"方法引用"，指向 `#2`（哪个类）和 `#3`（什么名字、什么签名）；`#3` 再拆成 `#5` 名字和 `#6` 描述符；真正的字符串在 `#4`、`#5`、`#6` 里，全是 `Utf8`。
 
@@ -163,14 +165,15 @@ tag `2`（Unicode 字符串）早已废弃，`13`、`14` 从未使用。看到�
 
 `Long` 与 `Double` 各占两个常量池槽位，第二个是空占位。真实输出里会看到编号跳号：
 
-```text
-  #23 = Utf8               ConstantValue
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>  #23 = Utf8               ConstantValue
   #24 = Long               1234567890123l
   #26 = Utf8               PI
   #27 = Utf8               D
   #28 = Double             3.14159d
-  #30 = Utf8               Code
-```
+  #30 = Utf8               Code</code></pre>
+</div>
 
 `#25` 被 `#24` 占掉了，`#29` 被 `#28` 占掉了。规范里明确：如果一个 `CONSTANT_Long_info` 或 `CONSTANT_Double_info` 位于索引 n，则下一个可用项的索引是 n+2，索引 n+1 的项仍然有效但必须视为不可用。
 
@@ -272,12 +275,13 @@ LocalVariableTable_attribute {
 - **`StackMapTable`**——JDK 6 起必需，记录每个跳转目标处的局部变量与操作数栈类型，供验证阶段做一次线性扫描就能确认类型安全，不必再做数据流分析。它由编译器生成，手写字节码时最容易出错的地方就是忘更新它。
 - **`BootstrapMethods`**——`invokedynamic` 的引导方法表。文件尾部会看到：
 
-```text
-BootstrapMethods:
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>BootstrapMethods:
   0: #37 REF_invokeStatic java/lang/invoke/StringConcatFactory.makeConcatWithConstants:(...)
     Method arguments:
-      #43 \u0001\u0001\u0001
-```
+      #43 \u0001\u0001\u0001</code></pre>
+</div>
 
 那个 `\u0001\u0001\u0001` 是**拼接配方**（recipe）：`\u0001` 是占位符，三个占位符表示"把三个参数按顺序填进来"。所以 `prefix + name + count` 在 JDK 9 之后不再是 `StringBuilder` 的 `append` 链，而是一条 `invokedynamic` 加一份配方。
 

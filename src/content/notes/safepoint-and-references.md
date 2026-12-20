@@ -129,11 +129,12 @@ System.out.println("after  pressure: " + (soft.get() != null ? "kept" : "cleared
 
 `java -Xmx32m` 下运行：
 
-```text
-before pressure: kept
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>before pressure: kept
 alloc ok, hog=25165824
-after  pressure: cleared
-```
+after  pressure: cleared</code></pre>
+</div>
 
 32MB 的堆，10MB 的软引用先被保留；再申请 24MB 时，JVM 清掉了软引用，**分配甚至没有抛 OOM**。这就是"第二次回收"的实际效果：牺牲缓存，保住业务。
 
@@ -159,10 +160,11 @@ obj = null;
 
 ### 实测：弱引用一次 GC 就没了
 
-```text
-weak before gc: [id=1, name=songhk]
-weak after  gc: null
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>weak before gc: [id=1, name=songhk]
+weak after  gc: null</code></pre>
+</div>
 
 ```java
 User u = new User(1, "songhk");
@@ -201,24 +203,26 @@ obj = null;
 
 ### 实测：get 为 null，回收后入队
 
-```text
-phantom get   : null
-phantom queued: true
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>phantom get   : null
+phantom queued: true</code></pre>
+</div>
 
 两行分别验证了虚引用的两个特征：`get()` 拿不到对象；对象被回收后，引用进了队列。这也是它作为"回收回调"的全部价值——**你不知道对象什么时候死，但能在它死之后收到通知**。
 
 原稿用虚引用 + `finalize()` + 两次 GC 做过一个更完整的实验，输出是这样的：
 
-```text
-null
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>null
 第一次GC操作
 调用当前类的finalize方法
 obj 不是 null
 第二次GC操作
 追踪垃圾回收过程：PhantomReferenceTest实例被GC了
-obj 是 null
-```
+obj 是 null</code></pre>
+</div>
 
 第一次 GC 时 `finalize()` 把对象重新赋给了静态字段 `obj`，对象**复活**，所以没被回收；第二次 GC 时 `finalize()` 只执行一次（终结器引用已被消费），对象真正被回收，虚引用入队。这段输出把"一次 finalize、最多复活一次"讲完了。
 

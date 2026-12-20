@@ -101,11 +101,12 @@ public class LoaderDemo {
 }
 ```
 
-```text
-app      = jdk.internal.loader.ClassLoaders$AppClassLoader@70dea4e  name=app
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>app      = jdk.internal.loader.ClassLoaders$AppClassLoader@70dea4e  name=app
 platform = jdk.internal.loader.ClassLoaders$PlatformClassLoader@19469ea2  name=platform
-boot     = null
-```
+boot     = null</code></pre>
+</div>
 
 三个细节值得注意：
 
@@ -196,11 +197,12 @@ System.out.println(java.sql.Driver.class.getClassLoader()); // platform
 
 实测：用两个独立的加载器实例加载同一份 `SameName.class`：
 
-```text
-false
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>false
 Test$MyLoader@5305068a
-Test$MyLoader@1f32e575
-```
+Test$MyLoader@1f32e575</code></pre>
+</div>
 
 `c1 == c2` 为 `false`，彼此的 `getClassLoader()` 也不同。后果很直接：`c1` 的实例不能赋给 `c2` 类型的变量，强转会抛 `ClassCastException`，提示信息往往是"cannot be cast to SameName"——两个名字明明一样。
 
@@ -215,12 +217,13 @@ Test$MyLoader@1f32e575
 
 所以：
 
-```text
-Object.class  loader = null
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Object.class  loader = null
 int[].class   loader = null
 String[].class loader = null
-LoaderDemo    loader = jdk.internal.loader.ClassLoaders$AppClassLoader@70dea4e
-```
+LoaderDemo    loader = jdk.internal.loader.ClassLoaders$AppClassLoader@70dea4e</code></pre>
+</div>
 
 `int[]` 的加载器是 `null`，因为基本类型没有加载器；`String[]` 也是 `null`，因为它与元素类型 `String` 的加载器保持一致。如果你写 `LoaderDemo[]`，它的加载器就会是 App——**数组类的加载器永远跟随元素类型**。
 

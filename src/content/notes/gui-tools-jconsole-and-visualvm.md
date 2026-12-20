@@ -344,14 +344,15 @@ public void println(String x) {
 
 线程 dump 是最终的证据。判断一个"卡住"的线程到底卡在哪，只看颜色不够，要看栈顶：
 
-```text
-"pool-1-thread-1" #13 waiting on condition
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>"pool-1-thread-1" #13 waiting on condition
    java.lang.Thread.State: WAITING (parking)
         at jdk.internal.misc.Unsafe.park(Native Method)
-        - parking to wait for  <0x00000007...> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+        - parking to wait for  &lt;0x00000007...&gt; (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
         at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
-        at java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1092)
-```
+        at java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1092)</code></pre>
+</div>
 
 `WAITING (parking)` 加上 `parking to wait for ... AbstractQueuedSynchronizer` —— 这一行就把"驻留"钉死了。
 

@@ -64,27 +64,29 @@ public class Dispatch {
 }
 ```
 
-```text
-virtual   -> sub.greet
-final     -> base.fixed
-static    -> base.stat
-field     -> base
-interface -> lambda.greet
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>virtual   -&gt; sub.greet
+final     -&gt; base.fixed
+static    -&gt; base.stat
+field     -&gt; base
+interface -&gt; lambda.greet
 pick(Object)
-pick(String)
-```
+pick(String)</code></pre>
+</div>
 
 对应的字节码：
 
-```text
-12: invokevirtual #26    // Method Dispatch$Base.greet:()Ljava/lang/String;
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>12: invokevirtual #26    // Method Dispatch$Base.greet:()Ljava/lang/String;
 27: invokevirtual #36    // Method Dispatch$Base.fixed:()Ljava/lang/String;
 41: invokestatic  #40    // Method Dispatch$Base.stat:()Ljava/lang/String;
 56: getfield      #44    // Field Dispatch$Base.name:Ljava/lang/String;
 77: invokeinterface #53, 1  // InterfaceMethod Dispatch$Greeter.hi:()Ljava/lang/String;
 94: invokestatic  #60    // Method pick:(Ljava/lang/Object;)V
-99: invokestatic  #66    // Method pick:(Ljava/lang/String;)V
-```
+99: invokestatic  #66    // Method pick:(Ljava/lang/String;)V</code></pre>
+</div>
 
 五条指令：
 
@@ -106,10 +108,11 @@ pick(String)
 
 `pick(o)` 和 `pick("str")` 源码里只差变量的声明类型，字节码里是两个不同的常量池条目：
 
-```text
-94: invokestatic  #60    // Method pick:(Ljava/lang/Object;)V
-99: invokestatic  #66    // Method pick:(Ljava/lang/String;)V
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>94: invokestatic  #60    // Method pick:(Ljava/lang/Object;)V
+99: invokestatic  #66    // Method pick:(Ljava/lang/String;)V</code></pre>
+</div>
 
 `o` 的声明类型是 `Object`，运行时值是 `String`，但编译器只看声明类型，所以选 `pick(Object)`。这就是**静态分派**：依据是静态类型，发生在编译期。
 
@@ -162,9 +165,10 @@ Base 的 vtable:        Sub 的 vtable:
 
 `b.name` 输出 `base`，不是 `sub`：
 
-```text
-56: getfield  #44    // Field Dispatch$Base.name:Ljava/lang/String;
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>56: getfield  #44    // Field Dispatch$Base.name:Ljava/lang/String;</code></pre>
+</div>
 
 常量池里写死了 `Base.name`。**字段访问在编译期就确定是哪个类的字段**，运行时不会按实际类型找同名字段。子类声明同名字段叫“隐藏”（hiding），不是重写。
 

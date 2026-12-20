@@ -152,9 +152,10 @@ static class D extends ClassLoader {
 }
 ```
 
-```text
-java.lang.SecurityException: Prohibited package name: java.lang
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>java.lang.SecurityException: Prohibited package name: java.lang</code></pre>
+</div>
 
 `ClassLoader.preDefineClass` 在解析字节流之前就检查包名，`java.` 开头的包一律拒绝。所以"自定义 `java.lang.String`"这件事，在今天的 JDK 上有两道锁：委派顺序、包名检查。
 

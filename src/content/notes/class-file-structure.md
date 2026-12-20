@@ -222,9 +222,10 @@ Class 文件的基本结构在版本演进中保持稳定，总体分八个部�
 
 如果不以 `0xCAFEBABE` 开头，虚拟机校验时会直接抛：
 
-```text
-java.lang.ClassFormatError: Incompatible magic value 2026569402 in class file cn/icanci/Main
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>java.lang.ClassFormatError: Incompatible magic value 2026569402 in class file cn/icanci/Main</code></pre>
+</div>
 
 用魔数而不是扩展名识别，主要出于安全考虑——扩展名可以随意改。
 
@@ -278,10 +279,11 @@ Demo 的值是 `0x0016`，十进制 22，但实际只有 21 项常量，索引�
 
 `Long` 和 `Double` 更麻烦：它们占**两个**槽位，第二个是空占位。所以常量池编号会从 `#24` 直接跳到 `#26`：
 
-```text
-  #24 = Long               1234567890123l
-  #26 = Utf8               PI
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>  #24 = Long               1234567890123l
+  #26 = Utf8               PI</code></pre>
+</div>
 
 `#25` 不是丢了，是被 `#24` 占掉了。手写解析器时忘了这条，后面所有索引都会错位。
 

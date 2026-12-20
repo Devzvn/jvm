@@ -236,11 +236,12 @@ GraalVM 是在 HotSpot 基础上增强而成的**跨语言全栈虚拟机，可�
 java -version
 ```
 
-```text
-java version "17.0.17" 2025-10-21 LTS
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>java version "17.0.17" 2025-10-21 LTS
 Java(TM) SE Runtime Environment (build 17.0.17+8-LTS-360)
-Java HotSpot(TM) 64-Bit Server VM (build 17.0.17+8-LTS-360, mixed mode, sharing)
-```
+Java HotSpot(TM) 64-Bit Server VM (build 17.0.17+8-LTS-360, mixed mode, sharing)</code></pre>
+</div>
 
 第三行的 `mixed mode` 是 HotSpot 的标志，意思是解释器与 JIT 混合执行；如果是 `interpreted mode`，说明 JIT 被关了（`-Xint`），性能会掉一个数量级。
 

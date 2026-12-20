@@ -16,9 +16,10 @@ published: false
 
 实测能直接看到这一点。日志里那行 `Pause Full (System.gc())` 就是它：
 
-```text
-[0.123s][info][gc] GC(0) Pause Full (System.gc()) 12M->11M(44M) 0.954ms
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[0.123s][info][gc] GC(0) Pause Full (System.gc()) 12M-&gt;11M(44M) 0.954ms</code></pre>
+</div>
 
 但 `System.gc()` 附带一个免责声明：**无法保证对垃圾收集器的调用立即生效**。JVM 实现者可以通过它来"决定"GC 行为，规范不要求它一定触发、也不要求它触发的是哪一种回收。
 

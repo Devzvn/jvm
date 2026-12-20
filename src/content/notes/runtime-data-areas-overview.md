@@ -40,14 +40,15 @@ HotSpot 的实现是：
 
 虚拟机启动时会把实际配置打进日志，加 `-Xlog:gc+init=debug`：
 
-```text
-[0.009s][info][gc,init] Version: 17.0.17+8-LTS-360 (release)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[0.009s][info][gc,init] Version: 17.0.17+8-LTS-360 (release)
 [0.009s][info][gc,init] CPUs: 20 total, 20 available
 [0.009s][info][gc,init] Memory: 32581M
 [0.009s][info][gc,init] Compressed Oops: Enabled (32-bit)
 [0.009s][info][gc,init] Heap Region Size: 1M
-[0.009s][info][gc,init] Heap Min Capacity: 256M
-```
+[0.009s][info][gc,init] Heap Min Capacity: 256M</code></pre>
+</div>
 
 `Compressed Oops: Enabled (32-bit)` 决定对象头里类型指针只占 4 字节，是后面理解对象布局和 32GB 上限的起点；`Heap Region Size: 1M` 说明收集器是 G1。
 

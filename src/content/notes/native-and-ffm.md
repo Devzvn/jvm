@@ -47,21 +47,23 @@ public class NativeDemo {
 }
 ```
 
-```text
-public static native int getpid();
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>public static native int getpid();
   descriptor: ()I
-  flags: (0x0109) ACC_PUBLIC, ACC_STATIC, ACC_NATIVE
-```
+  flags: (0x0109) ACC_PUBLIC, ACC_STATIC, ACC_NATIVE</code></pre>
+</div>
 
 对比普通方法，缺了整个 `Code` 属性：没有 `stack`、没有 `locals`、没有指令、没有异常表。虚拟机拿到这样的方法，执行时不去解释器，而是去**当前类加载器关联的 native 方法表**里找函数指针。
 
 找不到指针就报 `UnsatisfiedLinkError`。上面这个类加载一个不存在的库，报错信息会把整条 `java.library.path` 打出来：
 
-```text
-Exception in thread "main" java.lang.UnsatisfiedLinkError: no nonexistent-lib in java.library.path: ...
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Exception in thread "main" java.lang.UnsatisfiedLinkError: no nonexistent-lib in java.library.path: ...
 	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2434)
-	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:818)
-```
+	at java.base/java.lang.Runtime.loadLibrary0(Runtime.java:818)</code></pre>
+</div>
 
 这个报错在工程里出现，九成是三个原因：库没打进产物、架构不对（x86 的 `.so` 放进 arm 镜像）、`java.library.path` 在容器里被覆盖。
 

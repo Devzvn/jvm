@@ -37,12 +37,13 @@ published: false
 
 - 从 JDK 9 起，32 位 x86 的 client 版虚拟机被取消，`-client` 在 64 位平台上被静默忽略。本机实测：
 
-```text
-$ java -client -version
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -client -version
 java version "17.0.17" 2025-10-21 LTS
 Java(TM) SE Runtime Environment (build 17.0.17+8-LTS-360)
-Java HotSpot(TM) 64-Bit Server VM (build 17.0.17+8-LTS-360, mixed mode, sharing)
-```
+Java HotSpot(TM) 64-Bit Server VM (build 17.0.17+8-LTS-360, mixed mode, sharing)</code></pre>
+</div>
 
 没有警告，没有报错，`-client` 被直接丢掉。所以"用 `-client` 让启动更快"这条老经验，在 JDK 17 上不成立——启动优化现在走 CDS/AppCDS 与 AOT cache，不是换 client 版。
 
@@ -72,11 +73,12 @@ Java HotSpot(TM) 64-Bit Server VM (build 17.0.17+8-LTS-360, mixed mode, sharing)
 
 用等价形式验证一下：
 
-```text
-$ java -Xms60m -Xmx60m -XX:SurvivorRatio=8 -cp . GCTest
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -Xms60m -Xmx60m -XX:SurvivorRatio=8 -cp . GCTest
 $ jinfo -flag MaxHeapSize 34380
--XX:MaxHeapSize=62914560
-```
+-XX:MaxHeapSize=62914560</code></pre>
+</div>
 
 `62914560 / 1024 / 1024 = 60`，`-Xmx60m` 就是 `MaxHeapSize=60m`。
 
@@ -173,14 +175,15 @@ java -XX:+PrintCommandLineFlags  # 查看已被用户或 JVM 设置过的参数
 
 `PrintCommandLineFlags` 是排查"到底谁把这台机器的堆改成了 8G"的第一手段，因为它只列**被显式赋值或由人体工程学决定的**参数。本机实测：
 
-```text
-$ java -XX:+PrintCommandLineFlags -version
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -XX:+PrintCommandLineFlags -version
 -XX:ConcGCThreads=4 -XX:G1ConcRefinementThreads=15 -XX:GCDrainStackTargetSize=64
 -XX:InitialHeapSize=533811776 -XX:MarkStackSize=4194304 -XX:MaxHeapSize=8540988416
 -XX:MinHeapSize=6815736 -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240
 -XX:+SegmentedCodeCache -XX:+UseCompressedClassPointers -XX:+UseCompressedOops
--XX:+UseG1GC -XX:-UseLargePagesIndividualAllocation
-```
+-XX:+UseG1GC -XX:-UseLargePagesIndividualAllocation</code></pre>
+</div>
 
 输出里没有 `UseParallelGC`，有 `UseG1GC`——这就是"这台机器默认用什么收集器"的确定答案。`MaxHeapSize=8540988416` 约 7.95GB，是本机 32GB 物理内存的 1/4，这是 JVM 的人体工程学默认值，不是你设的。
 
@@ -196,11 +199,12 @@ $ java -XX:+PrintCommandLineFlags -version
 
 再补一条今天更要紧的：**在 G1 下 `SurvivorRatio` 不再是主要调节手段**。G1 的年轻代大小由 `-XX:G1NewSizePercent`（默认 5%）和 `-XX:G1MaxNewSizePercent`（默认 60%）控制，Eden 与 Survivor 的比例由 Region 动态分配。本机实测（`-Xms60m -Xmx60m -XX:SurvivorRatio=8`，G1）：
 
-```text
-$ jstat -gc 34380
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ jstat -gc 34380
    S0C      S1C      S0U      S1U       EC       EU       OC       OU
-   0.0   2048.0      0.0   1824.1  32768.0   1024.0  26624.0      0.0
-```
+   0.0   2048.0      0.0   1824.1  32768.0   1024.0  26624.0      0.0</code></pre>
+</div>
 
 Eden 32768K、Survivor 2048K，比例 16:1，完全不是 8:1。**在 G1 上调 SurvivorRatio 基本无效**，想控制晋升速度应该调 `-XX:MaxTenuringThreshold` 或直接看 `-Xlog:gc+age=trace` 的实际年龄分布。
 
@@ -286,11 +290,12 @@ jinfo -flag UseG1GC <pid>      # 看某个进程实际用的
 
 `UseParNewGC` 表示年轻代用并行收集器，不影响老年代。**这个参数在 JDK 10 已被移除**（JDK-8151084），JDK 17 上写它会直接启动失败：
 
-```text
-$ java -XX:+UseParNewGC -version
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -XX:+UseParNewGC -version
 Unrecognized VM option 'UseParNewGC'
-Error: Could not create the Java Virtual Machine.
-```
+Error: Could not create the Java Virtual Machine.</code></pre>
+</div>
 
 原稿说"手动指定使用 ParNew"在今天只能通过"CMS 已不存在、ParNew 单独不可选"来理解：**ParNew 只能与 CMS 组合，CMS 没了，ParNew 也就没有独立入口**。
 
@@ -383,11 +388,12 @@ Error: Could not create the Java Virtual Machine.
 
 这一组参数是最"过期"的一组。`-XX:+PrintGCDetails`、`-Xloggc` 这些在 JDK 9 被统一日志框架（JEP 158）接管，JDK 17 上仍能用但会警告：
 
-```text
-$ java -Xms10m -Xmx10m -XX:+PrintGCDetails -Xloggc:gc.log -cp . GCUseTest
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>$ java -Xms10m -Xmx10m -XX:+PrintGCDetails -Xloggc:gc.log -cp . GCUseTest
 [0.003s][warning][gc] -Xloggc is deprecated. Will use -Xlog:gc:gc.log instead.
-[0.003s][warning][gc] -XX:+PrintGCDetails is deprecated. Will use -Xlog:gc* instead.
-```
+[0.003s][warning][gc] -XX:+PrintGCDetails is deprecated. Will use -Xlog:gc* instead.</code></pre>
+</div>
 
 新写法只有一套：
 
@@ -436,8 +442,9 @@ public class MemoryMonitor {
 
 输出（原稿环境）：
 
-```text
-INIT HEAP: 256m
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>INIT HEAP: 256m
 MAX HEAP: 3614m
 USE HEAP: 5m
 
@@ -447,8 +454,8 @@ Non-Heap Memory Usage: init = 2555904(2496K) used = 4789360(4677K) committed = 8
 =====通过 java 来获取相关系统状态=====
 当前堆内存大小totalMemory 245m
 空闲堆内存大小freeMemory 240m
-最大可用总堆内存maxMemory 3614m
-```
+最大可用总堆内存maxMemory 3614m</code></pre>
+</div>
 
 三个读法要注意的差异：
 

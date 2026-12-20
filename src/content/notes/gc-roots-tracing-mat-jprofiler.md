@@ -81,13 +81,14 @@ public class HeapOOM {
 
 `java -Xms8m -Xmx8m -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=. HeapOOM` 的实测输出：
 
-```text
-java.lang.OutOfMemoryError: Java heap space
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>java.lang.OutOfMemoryError: Java heap space
 Dumping heap to .\java_pid16680.hprof ...
 Heap dump file created [6062204 bytes in 0.006 secs]
 count:3
-error:java.lang.OutOfMemoryError Java heap space
-```
+error:java.lang.OutOfMemoryError Java heap space</code></pre>
+</div>
 
 8MB 的堆只塞进了 3 个 1MB 对象——剩下的空间被 G1 的 region 预留、类元数据和运行开销占了。**"堆 8MB"从来不等于"能用 8MB"**，这一点在估算容量时经常被忽略。
 

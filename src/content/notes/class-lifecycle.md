@@ -291,17 +291,18 @@ public class InitDemo {
 }
 ```
 
-```text
-Parent <clinit>
-1. child reads parent static field -> 10
-2. compile-time constant -> 100
-3. array declaration -> 2
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Parent &lt;clinit&gt;
+1. child reads parent static field -&gt; 10
+2. compile-time constant -&gt; 100
+3. array declaration -&gt; 2
 4. new instance
-Child <clinit>
+Child &lt;clinit&gt;
 5. loadClass
 6. Class.forName
-LateInit <clinit>
-```
+LateInit &lt;clinit&gt;</code></pre>
+</div>
 
 逐行对：
 

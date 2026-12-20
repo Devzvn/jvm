@@ -102,10 +102,11 @@ System.out.println(demo1.getClassLoader().getClass().getName());
 System.out.println(demo1.getClassLoader().getParent());
 ```
 
-```text
-cn.icanci.classloader.MyClassLoader
-sun.misc.Launcher$AppClassLoader@18b4aac2
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>cn.icanci.classloader.MyClassLoader
+sun.misc.Launcher$AppClassLoader@18b4aac2</code></pre>
+</div>
 
 第二行在 JDK 9 之后会变成 `jdk.internal.loader.ClassLoaders$AppClassLoader@...`，这是类名变更，不是行为变化。
 
@@ -159,10 +160,11 @@ System.out.println("c1 == c2 ? " + (c1 == c2));
 Class.forName("SameName").cast(o);
 ```
 
-```text
-c1 == c2 ? false
-java.lang.ClassCastException: Cannot cast SameName to SameName
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>c1 == c2 ? false
+java.lang.ClassCastException: Cannot cast SameName to SameName</code></pre>
+</div>
 
 报错信息本身就是最好的注解：两个 `SameName` 不是同一个类型。第 9 篇说过判等条件——全限定名相同、定义加载器相同——这里名字一样，加载器不同，所以不等。
 
@@ -206,14 +208,15 @@ Thread.sleep(300);
 java -Xlog:class+unload=info Test2
 ```
 
-```text
-round 0 -> SameName@404b9385
-round 1 -> SameName@15aeb7ab
-round 2 -> SameName@3feba861
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>round 0 -&gt; SameName@404b9385
+round 1 -&gt; SameName@15aeb7ab
+round 2 -&gt; SameName@3feba861
 [0.050s][info][class,unload] unloading class SameName 0x0000029449004800
 [0.050s][info][class,unload] unloading class SameName 0x0000029449004000
-[0.050s][info][class,unload] unloading class SameName 0x0000029449001000
-```
+[0.050s][info][class,unload] unloading class SameName 0x0000029449001000</code></pre>
+</div>
 
 三轮循环各用一个新加载器，交给 `System.gc()` 之后，三条卸载记录把三个 `SameName` 都回收了。JDK 9 之前对应的参数是 `-XX:+TraceClassUnloading`，现在统一日志接管了。
 
