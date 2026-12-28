@@ -8,7 +8,7 @@ published: true
 
 上一组讲清了"回收什么"。这一篇处理几个天天被混用的词：`System.gc()`、OOM、内存泄漏、STW、并行、并发。它们在面试和故障复盘里出现的频率最高，也最容易被含糊过去。
 
-本文基于 **JDK 25 LTS** 的 HotSpot。`LocalVarGC` 与 `SystemGCTest` 的实测取自本机 `java 17.0.17`（Windows x64，G1，`-Xmx64m`）；`DisableExplicitGC` 的对照跑在同一台机器的默认堆上。
+本文基于 **JDK 25 LTS** 的 HotSpot。`LocalVarGC` 与 `SystemGCTest` 的实测取自 `java 17.0.17`（Windows x64，G1，`-Xmx64m`）；`DisableExplicitGC` 的对照跑在同一环境的默认堆上。
 
 ## System.gc()：一个"建议"
 
@@ -27,7 +27,7 @@ published: true
 
 ### 关掉显式 GC
 
-`-XX:+DisableExplicitGC` 让虚拟机忽略所有 `System.gc()` 调用。本机默认是 `false`。打开之后，上面那行 `Pause Full (System.gc())` 不再出现：
+`-XX:+DisableExplicitGC` 让虚拟机忽略所有 `System.gc()` 调用。默认是 `false`。打开之后，上面那行 `Pause Full (System.gc())` 不再出现：
 
 ```java
 public class ExplicitGC {
@@ -93,7 +93,7 @@ public class SystemGCTest {
 
 ![调用 System.runFinalization() 后，finalize 的输出稳定出现](/imgs/jvm/gc-concepts/image-20240109111335288.png)
 
-本机 JDK 17 上单独跑 `System.gc()`，三次都打印了 `finalize`。差别来自 finalizer 线程的调度时机，不是语义变了：**`System.gc()` 负责把对象判定为可回收，`finalize()` 由 Finalizer 线程异步调用，中间隔着一次线程调度**。
+JDK 17 上单独跑 `System.gc()`，三次都打印了 `finalize`。差别来自 finalizer 线程的调度时机，不是语义变了：**`System.gc()` 负责把对象判定为可回收，`finalize()` 由 Finalizer 线程异步调用，中间隔着一次线程调度**。
 
 `finalize()` 本身在 JDK 18 起已被弃用（JEP 421），JDK 25 仍默认启用但会警告，可以用 `--finalization=disabled` 关闭。新代码不要依赖它。
 

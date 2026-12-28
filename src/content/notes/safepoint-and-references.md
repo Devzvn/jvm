@@ -8,7 +8,7 @@ published: true
 
 上一篇解释了"为什么必须 STW"。但"停下来"这件事比想象中麻烦：线程不能在任意一条指令处停，正在 sleep 的线程甚至没法响应停止请求。这一篇讲 JVM 怎么解决这两个问题，以及引用强度如何改变回收时机。
 
-本文基于 **JDK 25 LTS** 的 HotSpot。引用行为的实测取自本机 `java 17.0.17`（Windows x64，G1）。
+本文基于 **JDK 25 LTS** 的 HotSpot。引用行为的实测取自 `java 17.0.17`（Windows x64，G1）。
 
 ## 安全点
 
@@ -43,7 +43,7 @@ GC 发生时，怎么让所有线程都跑到最近的安全点停下来？两�
 
 **主动式中断**：设置一个中断标志，各个线程运行到 SafePoint 时主动轮询这个标志，如果为真，就把自己挂起。HotSpot 用的是这种方案。
 
-轮询要付出代价：每个安全点都要插一小段检查代码。计数循环（counted loop）是否插入轮询由 `-XX:+UseCountedLoopSafepoints` 控制，本机 JDK 17 默认 **true**。关掉它能省一点循环开销，代价是这类"跑很久也不调用方法"的循环没有轮询点，GC 想停就停不下来——线上表现为 `Total time for which application threads were stopped` 偶尔冒出几百毫秒。
+轮询要付出代价：每个安全点都要插一小段检查代码。计数循环（counted loop）是否插入轮询由 `-XX:+UseCountedLoopSafepoints` 控制，JDK 17 默认 **true**。关掉它能省一点循环开销，代价是这类"跑很久也不调用方法"的循环没有轮询点，GC 想停就停不下来——线上表现为 `Total time for which application threads were stopped` 偶尔冒出几百毫秒。
 
 这也是为什么一个长时间不调用任何方法的死循环，仍然能被 GC 停下来：**循环回边本身就是安全点**，前提是没把轮询关掉。
 
