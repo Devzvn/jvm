@@ -3,12 +3,12 @@ title: System.gc、内存溢出、内存泄漏与 STW
 section: 垃圾回收
 order: 29
 description: System.gc() 到底做了什么、OOM 与泄漏的分界、STW 为什么躲不掉，以及并行和并发在 GC 语境下的不同含义。
-published: false
+published: true
 ---
 
 上一组讲清了"回收什么"。这一篇处理几个天天被混用的词：`System.gc()`、OOM、内存泄漏、STW、并行、并发。它们在面试和故障复盘里出现的频率最高，也最容易被含糊过去。
 
-本文基于 **JDK 25 LTS** 的 HotSpot。`LocalVarGC` 与 `SystemGCTest` 的实测取自本机 `java 17.0.17`（Windows x64，G1，`-Xmx64m`）。
+本文基于 **JDK 25 LTS** 的 HotSpot。`LocalVarGC` 与 `SystemGCTest` 的实测取自本机 `java 17.0.17`（Windows x64，G1，`-Xmx64m`）；`DisableExplicitGC` 的对照跑在同一台机器的默认堆上。
 
 ## System.gc()：一个"建议"
 
@@ -24,6 +24,51 @@ published: false
 但 `System.gc()` 附带一个免责声明：**无法保证对垃圾收集器的调用立即生效**。JVM 实现者可以通过它来"决定"GC 行为，规范不要求它一定触发、也不要求它触发的是哪一种回收。
 
 一般情况下，垃圾回收应该自动进行，**无须手动触发，否则就太麻烦了**。特殊情况下，比如编写性能基准、需要在两轮测量之间把堆清干净，可以调用它。
+
+### 关掉显式 GC
+
+`-XX:+DisableExplicitGC` 让虚拟机忽略所有 `System.gc()` 调用。本机默认是 `false`。打开之后，上面那行 `Pause Full (System.gc())` 不再出现：
+
+```java
+public class ExplicitGC {
+    public static void main(String[] args) {
+        byte[] buf = new byte[8 * 1024 * 1024];
+        buf = null;
+        System.gc();
+        System.out.println("after System.gc");
+    }
+}
+```
+
+```bash
+java -Xlog:gc ExplicitGC
+java -Xlog:gc -XX:+DisableExplicitGC ExplicitGC
+```
+
+默认参数下，日志里能看到这次 Full GC：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[0.005s][info][gc] Using G1
+[0.032s][info][gc] GC(0) Pause Full (System.gc()) 14M-&gt;0M(16M) 1.910ms
+after System.gc</code></pre>
+</div>
+
+加上 `-XX:+DisableExplicitGC` 之后，同一段程序只剩收集器启动那一行，`System.gc()` 变成空操作：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>[0.005s][info][gc] Using G1
+after System.gc</code></pre>
+</div>
+
+这个开关看起来省掉了 Full GC，代价也具体：
+
+- 代码里主动调用的 `System.gc()` 全部失效，包括性能基准里用来清堆的那一次。
+- 下文会提到，`java.nio.Bits.reserveMemory()` 在直接内存不够时会调用 `System.gc()`，指望回收掉已经没人用的直接缓冲区。显式 GC 被关掉之后，这条退路也没了，更容易看到 `OutOfMemoryError: Direct buffer memory`。
+- 使用 RMI 的进程里，只要本地还持有远程引用，分布式垃圾回收就会按 `sun.rmi.dgc.client.gcInterval` 请求一次本地堆检查。JDK 6 起默认间隔是 3600000 毫秒，也就是一小时；JDK 5 及以前是一分钟。它走的也是 `System.gc()`。日志里如果每隔一小时出现一次 `Pause Full (System.gc())`，先查是不是 RMI。只想拉长间隔，改这个属性；`-XX:+DisableExplicitGC` 会把应用自己的 `System.gc()` 一起关掉。
+
+Oracle 的 JDK 25 GC 调优文档里仍写着这个间隔"默认一分钟"，那是从旧文档留下来的句子。OpenJDK 25 的 `sun.rmi.transport.DGCClient` 里，默认值是 3600000。
 
 ### 一个例子：finalize 会不会被调用
 
@@ -218,7 +263,7 @@ Stop-The-World（STW）指 GC 事件发生过程中产生的应用停顿。**停
 
 ## 结论
 
-- `System.gc()` 会触发一次 Full GC，但规范不保证；生产代码不应该依赖它，它会带来全堆 STW。
+- `System.gc()` 会触发一次 Full GC，但规范不保证；生产代码不应该依赖它，它会带来全堆 STW。`-XX:+DisableExplicitGC` 会让它变成空操作，同时也会关掉 NIO 在直接内存不够时借助它做的那次回收。
 - `finalize()` 由 Finalizer 线程异步调用，`System.gc()` 只负责把对象判成可回收；JDK 18 起已弃用。
 - 出了作用域的对象未必可回收——局部变量表的槽位还在，引用就还在。槽位被复用后才会断开。
 - OOM 是"没有空闲内存且 GC 也给不出"，泄漏是"该回收却没回收"，两者不是同义词。
